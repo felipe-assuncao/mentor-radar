@@ -29,8 +29,9 @@ FROM base AS builder
 COPY --from=pruner /repo/out/json/ .
 RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
     pnpm install --frozen-lockfile
-# 2) O código-fonte.
+# 2) O código-fonte. O `turbo prune` só copia os pacotes; o tsconfig compartilhado da raiz vem à parte.
 COPY --from=pruner /repo/out/full/ .
+COPY --from=pruner /repo/tsconfig.base.json ./
 RUN pnpm --filter @mentor-radar/web build
 
 # ---------------------------------------------------------------- migrator

@@ -10,10 +10,10 @@ resources:
 
 images:
   - name: mentor-radar-web
-    newName: ghcr.io/seu-usuario/mentor-radar-web
+    newName: ghcr.io/felipe-assuncao/mentor-radar-web
     newTag: latest # o pipeline troca pela tag do commit: kustomize edit set image ...
   - name: mentor-radar-migrator
-    newName: ghcr.io/seu-usuario/mentor-radar-migrator
+    newName: ghcr.io/felipe-assuncao/mentor-radar-migrator
     newTag: latest
 
 patches:

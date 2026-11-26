@@ -8,14 +8,17 @@ import { nextCookies } from "better-auth/next-js";
 import { env } from "./env";
 
 const isProduction = env.NODE_ENV === "production";
+// Durante o `next build` (inclusive dentro do Docker) não existe segredo real, e nenhuma sessão é criada.
+const isBuild = process.env.NEXT_PHASE === "phase-production-build";
 
 export const auth = betterAuth({
   appName: "Mentor Radar",
   baseURL: env.BETTER_AUTH_URL,
-  // Em desenvolvimento usamos um segredo fixo para facilitar; em produção ele é obrigatório (vem do Secret do Kubernetes).
+  // Em desenvolvimento usamos um segredo fixo para facilitar; em produção ele é obrigatório
+  // (vem do Secret do Kubernetes) e a aplicação se recusa a subir sem ele.
   secret:
     env.BETTER_AUTH_SECRET ??
-    (isProduction ? undefined : "dev-only-secret-mentor-radar-0123456789"),
+    (isProduction && !isBuild ? undefined : "dev-only-secret-mentor-radar-0123456789"),
   database: drizzleAdapter(getDb(), {
     provider: "pg",
     schema: {
