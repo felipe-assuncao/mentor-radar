@@ -21,7 +21,11 @@ const sizes = {
 export type ButtonVariant = keyof typeof variants;
 export type ButtonSize = keyof typeof sizes;
 
-export function buttonClasses(variant: ButtonVariant = "default", size: ButtonSize = "md", className?: string) {
+export function buttonClasses(
+  variant: ButtonVariant = "default",
+  size: ButtonSize = "md",
+  className?: string,
+) {
   return cn(
     "inline-flex items-center justify-center rounded-lg font-medium whitespace-nowrap transition-colors",
     "disabled:pointer-events-none disabled:opacity-50 cursor-pointer [&_svg]:size-4 [&_svg]:shrink-0",
@@ -37,9 +41,22 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   loading?: boolean;
 }
 
-export function Button({ variant, size, loading, className, children, disabled, ...props }: ButtonProps) {
+export function Button({
+  variant,
+  size,
+  loading,
+  className,
+  children,
+  disabled,
+  ...props
+}: ButtonProps) {
   return (
-    <button className={buttonClasses(variant, size, className)} disabled={disabled || loading} aria-busy={loading} {...props}>
+    <button
+      className={buttonClasses(variant, size, className)}
+      disabled={disabled || loading}
+      aria-busy={loading}
+      {...props}
+    >
       {loading && <LoaderCircle className="animate-spin" aria-hidden />}
       {children}
     </button>

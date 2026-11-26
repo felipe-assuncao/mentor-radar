@@ -16,7 +16,10 @@ export interface StudentWithHistory {
 }
 
 /** Alunos visíveis para o ator (carteira do mentor ou todos, para a coordenação) já com histórico. */
-export async function loadPortfolio(ctx: ServiceContext, mentorId?: string): Promise<StudentWithHistory[]> {
+export async function loadPortfolio(
+  ctx: ServiceContext,
+  mentorId?: string,
+): Promise<StudentWithHistory[]> {
   requireRole(ctx, "mentor", "admin");
   const filterMentor = ctx.actor.role === "mentor" ? ctx.actor.userId : mentorId;
   const query = ctx.db

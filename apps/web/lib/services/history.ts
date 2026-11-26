@@ -1,6 +1,20 @@
-import { addDays, averageScore, computeRisk, planCompletionToDate, startOfWeek, type RiskInput } from "@mentor-radar/core";
+import {
+  addDays,
+  averageScore,
+  computeRisk,
+  planCompletionToDate,
+  startOfWeek,
+  type RiskInput,
+} from "@mentor-radar/core";
 import { schema, type Database } from "@mentor-radar/db";
-import { AREAS, type Area, type CheckinDTO, type MockExamDTO, type RiskResult, type Subject } from "@mentor-radar/shared";
+import {
+  AREAS,
+  type Area,
+  type CheckinDTO,
+  type MockExamDTO,
+  type RiskResult,
+  type Subject,
+} from "@mentor-radar/shared";
 import { and, desc, eq, gte, inArray, max, sql } from "drizzle-orm";
 import type { StudentRow } from "./access";
 
@@ -31,7 +45,10 @@ export async function loadHistories(
   today: string,
 ): Promise<Map<string, StudentHistory>> {
   const result = new Map<string, StudentHistory>(
-    studentIds.map((id) => [id, { checkins: [], exams: [], lastMeeting: null, currentPlanItems: [] }]),
+    studentIds.map((id) => [
+      id,
+      { checkins: [], exams: [], lastMeeting: null, currentPlanItems: [] },
+    ]),
   );
   if (studentIds.length === 0) return result;
 
@@ -57,7 +74,11 @@ export async function loadHistories(
       .where(and(inArray(checkins.studentId, studentIds), gte(checkins.date, from)))
       .groupBy(checkins.id)
       .orderBy(desc(checkins.date)),
-    db.select().from(mockExams).where(inArray(mockExams.studentId, studentIds)).orderBy(mockExams.date),
+    db
+      .select()
+      .from(mockExams)
+      .where(inArray(mockExams.studentId, studentIds))
+      .orderBy(mockExams.date),
     db
       .select({ studentId: meetings.studentId, last: max(meetings.date) })
       .from(meetings)
@@ -94,16 +115,25 @@ export async function loadHistories(
     const h = result.get(row.studentId);
     if (h) h.lastMeeting = row.last;
   }
-  for (const row of planRows) result.get(row.studentId)?.currentPlanItems.push({ date: row.date, done: row.done });
+  for (const row of planRows)
+    result.get(row.studentId)?.currentPlanItems.push({ date: row.date, done: row.done });
 
   return result;
 }
 
-export function buildRiskInput(student: StudentRow, history: StudentHistory, today: string): RiskInput {
+export function buildRiskInput(
+  student: StudentRow,
+  history: StudentHistory,
+  today: string,
+): RiskInput {
   return {
     today,
     enrolledAt: student.enrolledAt,
-    checkins: history.checkins.map((c) => ({ date: c.date, minutes: c.totalMinutes, mood: c.mood })),
+    checkins: history.checkins.map((c) => ({
+      date: c.date,
+      minutes: c.totalMinutes,
+      mood: c.mood,
+    })),
     mockExams: history.exams.map((e) => ({ date: e.date, scores: e.scores })),
     planCompletion: planCompletionToDate(history.currentPlanItems, today),
     lastMeetingDate: history.lastMeeting,

@@ -11,7 +11,10 @@ export const metadata: Metadata = { title: "Distribuição" };
 
 export default async function DistributionPage() {
   const ctx = await requireContext("admin");
-  const [students, overview] = await Promise.all([listAllStudentsForAssignment(ctx), getAdminOverview(ctx)]);
+  const [students, overview] = await Promise.all([
+    listAllStudentsForAssignment(ctx),
+    getAdminOverview(ctx),
+  ]);
   const mentors = overview.mentors.map((m) => ({ id: m.mentorId, name: m.name, load: m.students }));
 
   return (
@@ -31,9 +34,20 @@ export default async function DistributionPage() {
           </thead>
           <tbody>
             {students.map((s) => (
-              <tr key={s.studentId} className={s.mentorId ? "border-b last:border-0" : "border-b bg-warning-soft/30 last:border-0"} data-testid="assignment-row">
+              <tr
+                key={s.studentId}
+                className={
+                  s.mentorId
+                    ? "border-b last:border-0"
+                    : "border-b bg-warning-soft/30 last:border-0"
+                }
+                data-testid="assignment-row"
+              >
                 <td className="px-5 py-3">
-                  <Link href={`/mentor/alunos/${s.studentId}`} className="font-medium hover:text-primary hover:underline">
+                  <Link
+                    href={`/mentor/alunos/${s.studentId}`}
+                    className="font-medium hover:text-primary hover:underline"
+                  >
                     {s.name}
                   </Link>
                   <p className="text-xs text-muted-foreground">
@@ -49,7 +63,12 @@ export default async function DistributionPage() {
                   <RiskBadge risk={s.risk} showScore={false} />
                 </td>
                 <td className="px-5 py-3">
-                  <ReassignControl studentId={s.studentId} studentName={s.name} currentMentorId={s.mentorId} mentors={mentors} />
+                  <ReassignControl
+                    studentId={s.studentId}
+                    studentName={s.name}
+                    currentMentorId={s.mentorId}
+                    mentors={mentors}
+                  />
                 </td>
               </tr>
             ))}

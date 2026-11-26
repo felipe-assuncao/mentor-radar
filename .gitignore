@@ -31,3 +31,4 @@ infra/k8s/**/secret.yaml
 
 # expo
 expo-env.d.ts
+next-env.d.ts

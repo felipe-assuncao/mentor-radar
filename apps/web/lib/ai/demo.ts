@@ -8,23 +8,32 @@ import type { StudentAIContext } from "./context";
  * próprios dados do aluno, com regras. Assim a demonstração nunca quebra e não tem custo.
  */
 
-type DemoInput = Pick<StudentAIContext, "name" | "student" | "history" | "risk" | "meetings" | "planCompletion" | "today">;
+type DemoInput = Pick<
+  StudentAIContext,
+  "name" | "student" | "history" | "risk" | "meetings" | "planCompletion" | "today"
+>;
 
 const QUESTIONS: Record<RiskFactor, string> = {
   inactivity: "O que aconteceu nos últimos dias que dificultou registrar e manter a rotina?",
   studyDrop: "Seu tempo de estudo caiu nesta semana — foi falta de tempo, cansaço ou desânimo?",
-  mockTrend: "No último simulado, os erros na área que caiu foram mais por conteúdo, interpretação ou tempo de prova?",
+  mockTrend:
+    "No último simulado, os erros na área que caiu foram mais por conteúdo, interpretação ou tempo de prova?",
   mood: "Como você está dormindo e lidando com a ansiedade nestas semanas?",
-  planCompletion: "O plano da semana está realista para a sua rotina? O que mais atrapalhou cumprir as tarefas?",
-  meetingGap: "Faz um tempo que não conversamos: o que mudou na sua rotina desde o último encontro?",
+  planCompletion:
+    "O plano da semana está realista para a sua rotina? O que mais atrapalhou cumprir as tarefas?",
+  meetingGap:
+    "Faz um tempo que não conversamos: o que mudou na sua rotina desde o último encontro?",
 };
 
 const ACTIONS: Record<RiskFactor, string> = {
   inactivity: "Combinar um check-in mínimo diário (mesmo de 5 minutos) e ativar o lembrete no app.",
-  studyDrop: "Reduzir temporariamente a meta diária e reconstruir a constância com blocos de 50 minutos.",
-  mockTrend: "Separar 2 sessões na semana só para revisar os erros da área que caiu, antes de avançar conteúdo.",
+  studyDrop:
+    "Reduzir temporariamente a meta diária e reconstruir a constância com blocos de 50 minutos.",
+  mockTrend:
+    "Separar 2 sessões na semana só para revisar os erros da área que caiu, antes de avançar conteúdo.",
   mood: "Acolher o momento, revisar sono e pausas, e considerar encaminhar para o apoio psicopedagógico.",
-  planCompletion: "Revisar o plano junto com o aluno, cortando tarefas e priorizando as matérias mais fracas.",
+  planCompletion:
+    "Revisar o plano junto com o aluno, cortando tarefas e priorizando as matérias mais fracas.",
   meetingGap: "Agendar o próximo encontro ainda nesta semana e manter cadência semanal.",
 };
 
@@ -55,9 +64,15 @@ export function demoBriefing(input: DemoInput): Briefing {
       : `${firstName} não registrou nenhum check-in nos últimos 14 dias.`,
   ];
   if (avgMood !== null) summaryParts.push(`Humor médio de ${formatDecimal(avgMood)} de 5.`);
-  if (input.planCompletion !== null) summaryParts.push(`Concluiu ${Math.round(input.planCompletion * 100)}% das tarefas do plano que já venceram nesta semana.`);
+  if (input.planCompletion !== null)
+    summaryParts.push(
+      `Concluiu ${Math.round(input.planCompletion * 100)}% das tarefas do plano que já venceram nesta semana.`,
+    );
   const lastMeeting = input.meetings[0];
-  if (lastMeeting) summaryParts.push(`No último encontro (${lastMeeting.date.slice(8, 10)}/${lastMeeting.date.slice(5, 7)}) o combinado foi: ${lastMeeting.notes.split("Combinamos:")[1]?.trim() ?? "acompanhar a rotina"}`);
+  if (lastMeeting)
+    summaryParts.push(
+      `No último encontro (${lastMeeting.date.slice(8, 10)}/${lastMeeting.date.slice(5, 7)}) o combinado foi: ${lastMeeting.notes.split("Combinamos:")[1]?.trim() ?? "acompanhar a rotina"}`,
+    );
 
   const exams = input.history.exams;
   const last = exams.at(-1);
@@ -71,7 +86,11 @@ export function demoBriefing(input: DemoInput): Briefing {
     evolution = [
       `Média de ${last.average} no ${last.name}${delta === null ? "" : ` (${delta >= 0 ? "+" : ""}${delta} em relação ao anterior)`}.`,
       `Melhor área: ${AREA_LABELS[best]} (${last.scores[best]}); ponto de atenção: ${AREA_LABELS[worst]} (${last.scores[worst]}).`,
-      target ? (last.average >= target ? `Já está acima da nota alvo de ${target}.` : `Faltam ${target - last.average} pontos para a nota alvo de ${target}.`) : "",
+      target
+        ? last.average >= target
+          ? `Já está acima da nota alvo de ${target}.`
+          : `Faltam ${target - last.average} pontos para a nota alvo de ${target}.`
+        : "",
     ]
       .filter(Boolean)
       .join(" ");
@@ -79,7 +98,9 @@ export function demoBriefing(input: DemoInput): Briefing {
 
   const factors = input.risk.reasons.map((r) => r.factor as RiskFactor);
   const pickThree = (map: Record<RiskFactor, string>, defaults: string[]) =>
-    [...factors.map((f) => map[f]), ...defaults].filter((v, i, arr) => arr.indexOf(v) === i).slice(0, 3);
+    [...factors.map((f) => map[f]), ...defaults]
+      .filter((v, i, arr) => arr.indexOf(v) === i)
+      .slice(0, 3);
 
   return {
     summary: summaryParts.join(" "),

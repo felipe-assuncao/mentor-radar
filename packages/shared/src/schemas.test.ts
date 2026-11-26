@@ -45,14 +45,26 @@ describe("checkinInput", () => {
   });
 
   it("aceita valores vindos de formulário como string", () => {
-    const result = checkinInput.safeParse({ ...validCheckin, mood: "3", questionsDone: "10", questionsCorrect: "5" });
+    const result = checkinInput.safeParse({
+      ...validCheckin,
+      mood: "3",
+      questionsDone: "10",
+      questionsCorrect: "5",
+    });
     expect(result.success).toBe(true);
   });
 });
 
 describe("mockExamInput", () => {
   it("limita as notas entre 0 e 1000", () => {
-    const base = { date: "2026-11-01", name: "Simulado 1", linguagens: 600, humanas: 620, natureza: 580, matematica: 700 };
+    const base = {
+      date: "2026-11-01",
+      name: "Simulado 1",
+      linguagens: 600,
+      humanas: 620,
+      natureza: 580,
+      matematica: 700,
+    };
     expect(mockExamInput.safeParse({ ...base, redacao: 880 }).success).toBe(true);
     expect(mockExamInput.safeParse({ ...base, redacao: 1001 }).success).toBe(false);
   });

@@ -45,12 +45,20 @@ describe("<CheckinForm />", () => {
     await fireEvent.changeText(screen.getByLabelText("Questões certas"), "12");
     await fireEvent.press(screen.getByLabelText("Ok"));
     await fireEvent.press(screen.getByTestId("submit-checkin"));
-    expect(await screen.findByText("Acertos não podem passar do total de questões")).toBeOnTheScreen();
+    expect(
+      await screen.findByText("Acertos não podem passar do total de questões"),
+    ).toBeOnTheScreen();
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
   it("informa quando o check-in ficou salvo offline", async () => {
-    await render(<CheckinForm date="2026-11-26" weakSubjects={[]} onSubmit={() => Promise.resolve("queued")} />);
+    await render(
+      <CheckinForm
+        date="2026-11-26"
+        weakSubjects={[]}
+        onSubmit={() => Promise.resolve("queued")}
+      />,
+    );
     await fireEvent.press(screen.getByLabelText("Ótimo"));
     await fireEvent.press(screen.getByTestId("submit-checkin"));
     expect(await screen.findByText("Salvo no aparelho")).toBeOnTheScreen();

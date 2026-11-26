@@ -22,14 +22,35 @@ export default async function MentorRadarPage() {
         description="Ordenado do maior para o menor risco de desistência. O score é recalculado a cada visita, a partir dos dados."
       />
       {rows.length === 0 ? (
-        <EmptyState icon={<Users />} title="Sua carteira está vazia" description="Assim que a coordenação atribuir alunos a você, eles aparecem aqui." />
+        <EmptyState
+          icon={<Users />}
+          title="Sua carteira está vazia"
+          description="Assim que a coordenação atribuir alunos a você, eles aparecem aqui."
+        />
       ) : (
         <>
           <div className="mb-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
             <StatCard label="Alunos" value={rows.length} icon={<Users />} />
-            <StatCard label="Em risco" value={high} hint="precisam de contato esta semana" icon={<CircleAlert />} tone={high ? "danger" : "success"} />
-            <StatCard label="Atenção" value={medium} hint="sinais iniciais" icon={<TriangleAlert />} tone={medium ? "warning" : "success"} />
-            <StatCard label="Planos pendentes" value={pending} hint="aguardando sua aprovação" icon={<ClipboardList />} />
+            <StatCard
+              label="Em risco"
+              value={high}
+              hint="precisam de contato esta semana"
+              icon={<CircleAlert />}
+              tone={high ? "danger" : "success"}
+            />
+            <StatCard
+              label="Atenção"
+              value={medium}
+              hint="sinais iniciais"
+              icon={<TriangleAlert />}
+              tone={medium ? "warning" : "success"}
+            />
+            <StatCard
+              label="Planos pendentes"
+              value={pending}
+              hint="aguardando sua aprovação"
+              icon={<ClipboardList />}
+            />
           </div>
           <RadarView rows={rows} today={ctx.today} showMentorHint />
         </>

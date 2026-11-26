@@ -6,7 +6,8 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: { default: "Mentor Radar", template: "%s · Mentor Radar" },
-  description: "Acompanhamento inteligente de mentoria para ENEM e vestibulares: radar de risco, briefing com IA e planos semanais.",
+  description:
+    "Acompanhamento inteligente de mentoria para ENEM e vestibulares: radar de risco, briefing com IA e planos semanais.",
   applicationName: "Mentor Radar",
 };
 
@@ -28,7 +29,11 @@ const themeScript = `(() => {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="pt-BR" suppressHydrationWarning className={`${GeistSans.variable} ${GeistMono.variable}`}>
+    <html
+      lang="pt-BR"
+      suppressHydrationWarning
+      className={`${GeistSans.variable} ${GeistMono.variable}`}
+    >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>

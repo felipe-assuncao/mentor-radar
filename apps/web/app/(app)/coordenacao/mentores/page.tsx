@@ -14,7 +14,10 @@ export default async function MentorsPage() {
 
   return (
     <>
-      <PageHeader title="Mentores" description="Carga de cada carteira, risco médio dos alunos e frequência de encontros nos últimos 30 dias." />
+      <PageHeader
+        title="Mentores"
+        description="Carga de cada carteira, risco médio dos alunos e frequência de encontros nos últimos 30 dias."
+      />
       <Card className="overflow-x-auto">
         <table className="w-full min-w-[720px] text-sm">
           <thead>
@@ -41,16 +44,24 @@ export default async function MentorsPage() {
                   <td className="px-3 py-3.5">
                     <div className="flex items-center gap-3">
                       <span className="w-6 tabular-nums">{m.students}</span>
-                      <Progress value={(m.students / maxStudents) * 100} className="w-24" label={`Carga de ${m.name}`} />
+                      <Progress
+                        value={(m.students / maxStudents) * 100}
+                        className="w-24"
+                        label={`Carga de ${m.name}`}
+                      />
                     </div>
                   </td>
                   <td className="px-3 py-3.5">
-                    <Badge tone={m.highRisk >= 3 ? "danger" : m.highRisk ? "warning" : "success"}>{m.highRisk}</Badge>
+                    <Badge tone={m.highRisk >= 3 ? "danger" : m.highRisk ? "warning" : "success"}>
+                      {m.highRisk}
+                    </Badge>
                   </td>
                   <td className="px-3 py-3.5 tabular-nums">{m.averageRisk}</td>
                   <td className="px-3 py-3.5 tabular-nums">
                     {m.meetingsLast30}{" "}
-                    <span className="text-xs text-muted-foreground">({perStudent.toFixed(1).replace(".", ",")}/aluno)</span>
+                    <span className="text-xs text-muted-foreground">
+                      ({perStudent.toFixed(1).replace(".", ",")}/aluno)
+                    </span>
                   </td>
                   <td className="px-5 py-3.5 text-right">
                     <Link

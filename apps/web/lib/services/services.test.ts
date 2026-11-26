@@ -11,7 +11,13 @@ import { getAdminOverview, reassignStudent } from "./admin";
 import { upsertCheckin } from "./checkins";
 import type { ServiceContext } from "./context";
 import { createMeeting, listMeetings } from "./meetings";
-import { approvePlan, generatePlanDraft, getPlan, togglePlanItem, type PlanGenerator } from "./plans";
+import {
+  approvePlan,
+  generatePlanDraft,
+  getPlan,
+  togglePlanItem,
+  type PlanGenerator,
+} from "./plans";
 import { getRadar } from "./radar";
 import { getEvolution } from "./students";
 
@@ -28,16 +34,25 @@ const mentor2 = () => ctxFor("seed-mentor-2", "mentor");
 const demoStudent = () => ctxFor("seed-student-01", "student");
 const otherStudent = () => ctxFor("seed-student-02", "student");
 
-const ruleGenerator: PlanGenerator = async (input) => ({ draft: generateRulePlan(input), source: "demo" });
+const ruleGenerator: PlanGenerator = async (input) => ({
+  draft: generateRulePlan(input),
+  source: "demo",
+});
 
 async function studentIdOf(userId: string): Promise<string> {
-  const [row] = await handle.db.select({ id: schema.students.id }).from(schema.students).where(eq(schema.students.userId, userId));
+  const [row] = await handle.db
+    .select({ id: schema.students.id })
+    .from(schema.students)
+    .where(eq(schema.students.userId, userId));
   if (!row) throw new Error(`aluno ${userId} não encontrado`);
   return row.id;
 }
 
 async function studentOfMentor(mentorId: string): Promise<string> {
-  const [row] = await handle.db.select({ id: schema.students.id }).from(schema.students).where(eq(schema.students.mentorId, mentorId));
+  const [row] = await handle.db
+    .select({ id: schema.students.id })
+    .from(schema.students)
+    .where(eq(schema.students.mentorId, mentorId));
   if (!row) throw new Error("sem alunos");
   return row.id;
 }
@@ -87,13 +102,19 @@ describe("autorização — mentor", () => {
   it("não registra encontro para aluno de outro mentor", async () => {
     const foreign = await studentOfMentor("seed-mentor-2");
     await expect(
-      createMeeting(mentor1(), { studentId: foreign, notes: "Tentativa de acesso indevido", tasks: [] }),
+      createMeeting(mentor1(), {
+        studentId: foreign,
+        notes: "Tentativa de acesso indevido",
+        tasks: [],
+      }),
     ).rejects.toBeInstanceOf(ForbiddenError);
   });
 
   it("não redistribui alunos", async () => {
     const own = await studentOfMentor("seed-mentor-1");
-    await expect(reassignStudent(mentor1(), own, "seed-mentor-2")).rejects.toBeInstanceOf(ForbiddenError);
+    await expect(reassignStudent(mentor1(), own, "seed-mentor-2")).rejects.toBeInstanceOf(
+      ForbiddenError,
+    );
   });
 });
 
@@ -134,9 +155,19 @@ describe("radar", () => {
 describe("check-in", () => {
   it("é idempotente por data (reenvio do app offline não duplica)", async () => {
     const ctx = otherStudent();
-    const base = { date: "2026-11-25", subjects: [{ subject: "biologia" as const, minutes: 60 }], questionsDone: 10, questionsCorrect: 7, mood: 3 };
+    const base = {
+      date: "2026-11-25",
+      subjects: [{ subject: "biologia" as const, minutes: 60 }],
+      questionsDone: 10,
+      questionsCorrect: 7,
+      mood: 3,
+    };
     await upsertCheckin(ctx, base);
-    await upsertCheckin(ctx, { ...base, mood: 5, subjects: [{ subject: "quimica" as const, minutes: 90 }] });
+    await upsertCheckin(ctx, {
+      ...base,
+      mood: 5,
+      subjects: [{ subject: "quimica" as const, minutes: 90 }],
+    });
     const studentId = await studentIdOf("seed-student-02");
     const rows = await handle.db
       .select()
@@ -144,19 +175,32 @@ describe("check-in", () => {
       .where(and(eq(schema.checkins.studentId, studentId), eq(schema.checkins.date, "2026-11-25")));
     expect(rows).toHaveLength(1);
     expect(rows[0]?.mood).toBe(5);
-    const subjects = await handle.db.select().from(schema.checkinSubjects).where(eq(schema.checkinSubjects.checkinId, rows[0]!.id));
+    const subjects = await handle.db
+      .select()
+      .from(schema.checkinSubjects)
+      .where(eq(schema.checkinSubjects.checkinId, rows[0]!.id));
     expect(subjects.map((s) => s.subject)).toEqual(["quimica"]);
   });
 
   it("recusa datas no futuro e muito antigas", async () => {
     const base = { subjects: [], questionsDone: 0, questionsCorrect: 0, mood: 3 };
-    await expect(upsertCheckin(demoStudent(), { ...base, date: "2026-11-27" })).rejects.toBeInstanceOf(ValidationError);
-    await expect(upsertCheckin(demoStudent(), { ...base, date: "2026-11-01" })).rejects.toBeInstanceOf(ValidationError);
+    await expect(
+      upsertCheckin(demoStudent(), { ...base, date: "2026-11-27" }),
+    ).rejects.toBeInstanceOf(ValidationError);
+    await expect(
+      upsertCheckin(demoStudent(), { ...base, date: "2026-11-01" }),
+    ).rejects.toBeInstanceOf(ValidationError);
   });
 
   it("mentor não faz check-in", async () => {
     await expect(
-      upsertCheckin(mentor1(), { date: TODAY, subjects: [], questionsDone: 0, questionsCorrect: 0, mood: 3 }),
+      upsertCheckin(mentor1(), {
+        date: TODAY,
+        subjects: [],
+        questionsDone: 0,
+        questionsCorrect: 0,
+        mood: 3,
+      }),
     ).rejects.toBeInstanceOf(ForbiddenError);
   });
 });
@@ -166,8 +210,13 @@ describe("plano semanal", () => {
     const plan = await getPlan(demoStudent());
     const item = plan?.items[0];
     expect(item).toBeDefined();
-    await expect(togglePlanItem(demoStudent(), item!.id, true)).resolves.toEqual({ id: item!.id, done: true });
-    await expect(togglePlanItem(otherStudent(), item!.id, false)).rejects.toBeInstanceOf(ForbiddenError);
+    await expect(togglePlanItem(demoStudent(), item!.id, true)).resolves.toEqual({
+      id: item!.id,
+      done: true,
+    });
+    await expect(togglePlanItem(otherStudent(), item!.id, false)).rejects.toBeInstanceOf(
+      ForbiddenError,
+    );
   });
 
   it("fluxo completo: mentor gera rascunho → aluno não vê → mentor aprova → aluno vê", async () => {
@@ -182,7 +231,9 @@ describe("plano semanal", () => {
     const visible = await getPlan(demoStudent(), undefined, week);
     expect(visible?.status).toBe("approved");
 
-    await expect(generatePlanDraft(mentor1(), studentId, week, ruleGenerator)).rejects.toBeInstanceOf(ConflictError);
+    await expect(
+      generatePlanDraft(mentor1(), studentId, week, ruleGenerator),
+    ).rejects.toBeInstanceOf(ConflictError);
   });
 
   it("mentor não aprova plano de aluno de outro mentor", async () => {
@@ -225,6 +276,8 @@ describe("encontros e coordenação", () => {
 
   it("não aceita mentor inválido", async () => {
     const studentId = await studentOfMentor("seed-mentor-1");
-    await expect(reassignStudent(admin(), studentId, "seed-student-03")).rejects.toBeInstanceOf(ValidationError);
+    await expect(reassignStudent(admin(), studentId, "seed-student-03")).rejects.toBeInstanceOf(
+      ValidationError,
+    );
   });
 });

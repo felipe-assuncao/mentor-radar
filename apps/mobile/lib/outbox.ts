@@ -88,7 +88,10 @@ export function createOutbox(
               offline = true;
               keep.push({ ...item, attempts: item.attempts + 1 });
             } else {
-              result.rejected.push({ input: item.input, reason: error instanceof Error ? error.message : String(error) });
+              result.rejected.push({
+                input: item.input,
+                reason: error instanceof Error ? error.message : String(error),
+              });
             }
           }
         }

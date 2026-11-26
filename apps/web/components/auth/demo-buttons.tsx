@@ -8,9 +8,24 @@ import { Button } from "@/components/ui/button";
 import { FormMessage } from "@/components/ui/primitives";
 
 const OPTIONS: { role: Role; label: string; description: string; icon: typeof Radar }[] = [
-  { role: "student", label: "Entrar como Aluno", description: "Check-in, plano da semana e evolução", icon: GraduationCap },
-  { role: "mentor", label: "Entrar como Mentor", description: "Radar de risco e briefing com IA", icon: Radar },
-  { role: "admin", label: "Entrar como Coordenação", description: "Visão da operação e distribuição", icon: LayoutDashboard },
+  {
+    role: "student",
+    label: "Entrar como Aluno",
+    description: "Check-in, plano da semana e evolução",
+    icon: GraduationCap,
+  },
+  {
+    role: "mentor",
+    label: "Entrar como Mentor",
+    description: "Radar de risco e briefing com IA",
+    icon: Radar,
+  },
+  {
+    role: "admin",
+    label: "Entrar como Coordenação",
+    description: "Visão da operação e distribuição",
+    icon: LayoutDashboard,
+  },
 ];
 
 export function DemoButtons() {

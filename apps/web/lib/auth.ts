@@ -13,10 +13,17 @@ export const auth = betterAuth({
   appName: "Mentor Radar",
   baseURL: env.BETTER_AUTH_URL,
   // Em desenvolvimento usamos um segredo fixo para facilitar; em produção ele é obrigatório (vem do Secret do Kubernetes).
-  secret: env.BETTER_AUTH_SECRET ?? (isProduction ? undefined : "dev-only-secret-mentor-radar-0123456789"),
+  secret:
+    env.BETTER_AUTH_SECRET ??
+    (isProduction ? undefined : "dev-only-secret-mentor-radar-0123456789"),
   database: drizzleAdapter(getDb(), {
     provider: "pg",
-    schema: { user: schema.user, session: schema.session, account: schema.account, verification: schema.verification },
+    schema: {
+      user: schema.user,
+      session: schema.session,
+      account: schema.account,
+      verification: schema.verification,
+    },
   }),
   emailAndPassword: {
     enabled: true,

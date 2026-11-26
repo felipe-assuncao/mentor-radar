@@ -17,16 +17,29 @@ function revalidateStudent(studentId: string) {
 }
 
 export async function generatePlanAction(studentId: string) {
-  const result = await runAction([...MENTOR_ROLES], async (ctx) => {
-    aiRateLimiter().consume(`${ctx.actor.userId}:plan`);
-    return generatePlanDraft(ctx, studentId, addDays(startOfWeek(ctx.today), 7), createPlanGenerator(ctx));
-  }, "Rascunho gerado. Revise e aprove para liberar ao aluno.");
+  const result = await runAction(
+    [...MENTOR_ROLES],
+    async (ctx) => {
+      aiRateLimiter().consume(`${ctx.actor.userId}:plan`);
+      return generatePlanDraft(
+        ctx,
+        studentId,
+        addDays(startOfWeek(ctx.today), 7),
+        createPlanGenerator(ctx),
+      );
+    },
+    "Rascunho gerado. Revise e aprove para liberar ao aluno.",
+  );
   if (result.ok) revalidateStudent(studentId);
   return result;
 }
 
 export async function approvePlanAction(studentId: string, planId: string) {
-  const result = await runAction([...MENTOR_ROLES], (ctx) => approvePlan(ctx, planId), "Plano aprovado e liberado para o aluno.");
+  const result = await runAction(
+    [...MENTOR_ROLES],
+    (ctx) => approvePlan(ctx, planId),
+    "Plano aprovado e liberado para o aluno.",
+  );
   if (result.ok) revalidateStudent(studentId);
   return result;
 }

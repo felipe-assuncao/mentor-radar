@@ -3,7 +3,15 @@
 import { RefreshCw, Sparkles } from "lucide-react";
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Badge, Card, CardContent, CardDescription, CardHeader, CardTitle, FormMessage } from "@/components/ui/primitives";
+import {
+  Badge,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  FormMessage,
+} from "@/components/ui/primitives";
 import { Markdown } from "./markdown";
 
 type Source = "ai" | "cache" | "demo";
@@ -15,7 +23,13 @@ const SOURCE_LABEL: Record<Source, string> = {
 };
 
 /** Botão "Preparar encontro": lê o briefing em streaming e mostra enquanto é escrito. */
-export function BriefingPanel({ studentId, studentName }: { studentId: string; studentName: string }) {
+export function BriefingPanel({
+  studentId,
+  studentName,
+}: {
+  studentId: string;
+  studentName: string;
+}) {
   const [text, setText] = useState("");
   const [status, setStatus] = useState<"idle" | "streaming" | "done" | "error">("idle");
   const [source, setSource] = useState<Source | null>(null);
@@ -32,12 +46,17 @@ export function BriefingPanel({ studentId, studentName }: { studentId: string; s
     setStatus("streaming");
     const started = performance.now();
     try {
-      const response = await fetch(`/api/v1/students/${studentId}/briefing${force ? "?force=1" : ""}`, {
-        method: "POST",
-        signal: controller.signal,
-      });
+      const response = await fetch(
+        `/api/v1/students/${studentId}/briefing${force ? "?force=1" : ""}`,
+        {
+          method: "POST",
+          signal: controller.signal,
+        },
+      );
       if (!response.ok || !response.body) {
-        const body = (await response.json().catch(() => null)) as { error?: { message?: string } } | null;
+        const body = (await response.json().catch(() => null)) as {
+          error?: { message?: string };
+        } | null;
         throw new Error(body?.error?.message ?? "Não foi possível gerar o briefing.");
       }
       setSource((response.headers.get("X-Briefing-Source") as Source | null) ?? null);
@@ -64,15 +83,27 @@ export function BriefingPanel({ studentId, studentName }: { studentId: string; s
           <CardTitle className="flex items-center gap-2">
             <Sparkles className="size-4 text-primary" aria-hidden /> Briefing pré-mentoria
           </CardTitle>
-          <CardDescription>Resumo de 1 página para ler antes de falar com {studentName.split(" ")[0]}.</CardDescription>
+          <CardDescription>
+            Resumo de 1 página para ler antes de falar com {studentName.split(" ")[0]}.
+          </CardDescription>
         </div>
         {status === "idle" ? (
           <Button onClick={() => generate()} data-testid="prepare-meeting">
             <Sparkles aria-hidden /> Preparar encontro
           </Button>
         ) : (
-          <Button variant="outline" size="sm" onClick={() => generate(true)} disabled={status === "streaming"} aria-label="Gerar o briefing novamente">
-            <RefreshCw className={status === "streaming" ? "animate-spin" : undefined} aria-hidden /> Gerar de novo
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => generate(true)}
+            disabled={status === "streaming"}
+            aria-label="Gerar o briefing novamente"
+          >
+            <RefreshCw
+              className={status === "streaming" ? "animate-spin" : undefined}
+              aria-hidden
+            />{" "}
+            Gerar de novo
           </Button>
         )}
       </CardHeader>
@@ -81,11 +112,16 @@ export function BriefingPanel({ studentId, studentName }: { studentId: string; s
           {error ? (
             <FormMessage tone="error">{error}</FormMessage>
           ) : text ? (
-            <div className={status === "streaming" ? "streaming-caret" : undefined} data-testid="briefing-content">
+            <div
+              className={status === "streaming" ? "streaming-caret" : undefined}
+              data-testid="briefing-content"
+            >
               <Markdown text={text} />
             </div>
           ) : (
-            <p className="text-sm text-muted-foreground">Analisando check-ins, simulados e encontros…</p>
+            <p className="text-sm text-muted-foreground">
+              Analisando check-ins, simulados e encontros…
+            </p>
           )}
           {status === "done" && source && (
             <div className="mt-5 flex flex-wrap items-center gap-2 border-t pt-4 text-xs text-muted-foreground">

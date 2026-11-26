@@ -1,7 +1,12 @@
 import "server-only";
 import { addDays, generateRulePlan } from "@mentor-radar/core";
 import { schema } from "@mentor-radar/db";
-import { actionItemsOutput, weeklyPlanDraft, type ActionItemsOutput, type Briefing } from "@mentor-radar/shared";
+import {
+  actionItemsOutput,
+  weeklyPlanDraft,
+  type ActionItemsOutput,
+  type Briefing,
+} from "@mentor-radar/shared";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { and, eq } from "drizzle-orm";
 import { logger } from "../logger";
@@ -96,7 +101,10 @@ export async function createBriefingStream(
         if (parsed.ok) {
           await saveBriefing(ctx, context.student.id, context.hash, parsed.briefing, full, "ai");
         } else {
-          logger.warn({ error: parsed.error }, "briefing da IA fora do formato; não foi para o cache");
+          logger.warn(
+            { error: parsed.error },
+            "briefing da IA fora do formato; não foi para o cache",
+          );
         }
         logger.info(
           { studentId: context.student.id, ms: Date.now() - started, usage: final.usage },
@@ -105,7 +113,13 @@ export async function createBriefingStream(
       } catch (error) {
         logger.error({ err: error }, "falha ao gerar briefing com IA; usando modo demo");
         const { markdown } = fallback();
-        controller.enqueue(encoder.encode(full ? `\n\n---\n_A IA não respondeu a tempo. Versão automática:_\n\n${markdown}` : markdown));
+        controller.enqueue(
+          encoder.encode(
+            full
+              ? `\n\n---\n_A IA não respondeu a tempo. Versão automática:_\n\n${markdown}`
+              : markdown,
+          ),
+        );
       } finally {
         controller.close();
       }
@@ -130,7 +144,8 @@ export function createPlanGenerator(ctx: ServiceContext): PlanGenerator {
       });
       const draft = weeklyPlanDraft.parse(message.parsed_output);
       const end = addDays(input.weekStart, 6);
-      if (draft.items.some((i) => i.date < input.weekStart || i.date > end)) throw new Error("datas fora da semana");
+      if (draft.items.some((i) => i.date < input.weekStart || i.date > end))
+        throw new Error("datas fora da semana");
       return { draft, source: "ai" };
     } catch (error) {
       logger.error({ err: error }, "falha ao gerar plano com IA; usando regras");

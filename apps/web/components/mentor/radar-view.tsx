@@ -19,7 +19,15 @@ const FILTERS: { key: Filter; label: string }[] = [
   { key: "pending", label: "Plano pendente" },
 ];
 
-export function RadarView({ rows, today, showMentorHint = false }: { rows: RadarRow[]; today: string; showMentorHint?: boolean }) {
+export function RadarView({
+  rows,
+  today,
+  showMentorHint = false,
+}: {
+  rows: RadarRow[];
+  today: string;
+  showMentorHint?: boolean;
+}) {
   const [filter, setFilter] = useState<Filter>("all");
   const [query, setQuery] = useState("");
 
@@ -34,12 +42,10 @@ export function RadarView({ rows, today, showMentorHint = false }: { rows: Radar
     [rows],
   );
 
-  const normalized = query
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase();
+  const normalized = query.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
   const visible = rows.filter((r) => {
-    if (filter === "pending" ? !r.pendingPlan : filter !== "all" && r.risk.level !== filter) return false;
+    if (filter === "pending" ? !r.pendingPlan : filter !== "all" && r.risk.level !== filter)
+      return false;
     if (!normalized) return true;
     return r.name.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().includes(normalized);
   });
@@ -47,7 +53,11 @@ export function RadarView({ rows, today, showMentorHint = false }: { rows: Radar
   return (
     <div className="space-y-4">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="tablist" aria-label="Filtrar alunos">
+        <div
+          className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          role="tablist"
+          aria-label="Filtrar alunos"
+        >
           {FILTERS.map((f) => (
             <button
               key={f.key}
@@ -56,16 +66,28 @@ export function RadarView({ rows, today, showMentorHint = false }: { rows: Radar
               onClick={() => setFilter(f.key)}
               className={cn(
                 "inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-colors",
-                filter === f.key ? "bg-foreground text-background" : "text-muted-foreground hover:bg-muted",
+                filter === f.key
+                  ? "bg-foreground text-background"
+                  : "text-muted-foreground hover:bg-muted",
               )}
             >
               {f.label}
-              <span className={cn("rounded-full px-1.5 text-xs tabular-nums", filter === f.key ? "bg-background/20" : "bg-muted")}>{counts[f.key]}</span>
+              <span
+                className={cn(
+                  "rounded-full px-1.5 text-xs tabular-nums",
+                  filter === f.key ? "bg-background/20" : "bg-muted",
+                )}
+              >
+                {counts[f.key]}
+              </span>
             </button>
           ))}
         </div>
         <div className="relative lg:w-64">
-          <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+          <Search
+            className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+            aria-hidden
+          />
           <Input
             type="search"
             placeholder="Buscar aluno"
@@ -78,7 +100,11 @@ export function RadarView({ rows, today, showMentorHint = false }: { rows: Radar
       </div>
 
       {visible.length === 0 ? (
-        <EmptyState icon={<Users />} title="Nenhum aluno neste filtro" description="Tente outro filtro ou limpe a busca." />
+        <EmptyState
+          icon={<Users />}
+          title="Nenhum aluno neste filtro"
+          description="Tente outro filtro ou limpe a busca."
+        />
       ) : (
         <Card className="divide-y overflow-hidden">
           <div className="hidden grid-cols-[minmax(0,2fr)_minmax(0,1.1fr)_minmax(0,2.6fr)_minmax(0,1fr)_minmax(0,1fr)_24px] gap-4 bg-muted/50 px-5 py-2.5 text-xs font-medium tracking-wide text-muted-foreground uppercase md:grid">
@@ -103,7 +129,9 @@ export function RadarView({ rows, today, showMentorHint = false }: { rows: Radar
                   <p className="truncate font-medium">{row.name}</p>
                   <p className="flex items-center gap-2 truncate text-xs text-muted-foreground">
                     {row.targetCourse ?? "Objetivo não definido"}
-                    {row.latestAverage !== null && <span className="tabular-nums">· média {row.latestAverage}</span>}
+                    {row.latestAverage !== null && (
+                      <span className="tabular-nums">· média {row.latestAverage}</span>
+                    )}
                   </p>
                 </div>
                 <div className="flex flex-col items-end gap-1.5 md:items-start">
@@ -120,19 +148,37 @@ export function RadarView({ rows, today, showMentorHint = false }: { rows: Radar
                     </Badge>
                   )}
                 </div>
-                <p className={cn("hidden text-sm md:block", lastCheckinDays !== null && lastCheckinDays >= 3 && "font-medium text-danger")}>
+                <p
+                  className={cn(
+                    "hidden text-sm md:block",
+                    lastCheckinDays !== null && lastCheckinDays >= 3 && "font-medium text-danger",
+                  )}
+                >
                   {relativeDays(lastCheckinDays)}
                 </p>
-                <p className={cn("hidden text-sm md:block", (lastMeetingDays === null || lastMeetingDays > 14) && "font-medium text-warning")}>
+                <p
+                  className={cn(
+                    "hidden text-sm md:block",
+                    (lastMeetingDays === null || lastMeetingDays > 14) &&
+                      "font-medium text-warning",
+                  )}
+                >
                   {relativeDays(lastMeetingDays)}
                 </p>
-                <ChevronRight className="hidden size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 md:block" aria-hidden />
+                <ChevronRight
+                  className="hidden size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 md:block"
+                  aria-hidden
+                />
               </Link>
             );
           })}
         </Card>
       )}
-      {showMentorHint && <p className="text-xs text-muted-foreground">Clique em um aluno para ver a ficha completa e preparar o encontro.</p>}
+      {showMentorHint && (
+        <p className="text-xs text-muted-foreground">
+          Clique em um aluno para ver a ficha completa e preparar o encontro.
+        </p>
+      )}
     </div>
   );
 }

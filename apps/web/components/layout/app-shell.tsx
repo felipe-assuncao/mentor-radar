@@ -18,7 +18,9 @@ export function AppShell({ actor, children }: { actor: Actor; children: ReactNod
         <Link href={HOME_BY_ROLE[actor.role]} className="mb-8 px-2">
           <Logo />
         </Link>
-        <p className="mb-2 px-3 text-xs font-medium tracking-wide text-muted-foreground uppercase">{ROLE_LABELS[actor.role]}</p>
+        <p className="mb-2 px-3 text-xs font-medium tracking-wide text-muted-foreground uppercase">
+          {ROLE_LABELS[actor.role]}
+        </p>
         <SideNav role={actor.role} />
         <div className="mt-auto space-y-3 border-t pt-4">
           <div className="flex items-center gap-3 px-2">
@@ -53,7 +55,10 @@ export function AppShell({ actor, children }: { actor: Actor; children: ReactNod
             </form>
           </div>
         </header>
-        <main id="conteudo" className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-24 sm:px-6 lg:px-8 lg:pt-10 lg:pb-12">
+        <main
+          id="conteudo"
+          className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-24 sm:px-6 lg:px-8 lg:pt-10 lg:pb-12"
+        >
           {children}
         </main>
       </div>

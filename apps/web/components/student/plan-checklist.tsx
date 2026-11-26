@@ -18,9 +18,17 @@ interface Props {
   showProgress?: boolean;
 }
 
-export function PlanChecklist({ items, today, interactive = false, onlyDate, showProgress = true }: Props) {
-  const [optimistic, setOptimistic] = useOptimistic(items, (state, update: { id: string; done: boolean }) =>
-    state.map((i) => (i.id === update.id ? { ...i, done: update.done } : i)),
+export function PlanChecklist({
+  items,
+  today,
+  interactive = false,
+  onlyDate,
+  showProgress = true,
+}: Props) {
+  const [optimistic, setOptimistic] = useOptimistic(
+    items,
+    (state, update: { id: string; done: boolean }) =>
+      state.map((i) => (i.id === update.id ? { ...i, done: update.done } : i)),
   );
   const [, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -49,7 +57,11 @@ export function PlanChecklist({ items, today, interactive = false, onlyDate, sho
               {done}/{optimistic.length} tarefas
             </span>
           </div>
-          <Progress value={(done / Math.max(1, optimistic.length)) * 100} tone="success" label="Progresso do plano" />
+          <Progress
+            value={(done / Math.max(1, optimistic.length)) * 100}
+            tone="success"
+            label="Progresso do plano"
+          />
         </div>
       )}
       {error && <FormMessage tone="error">{error}</FormMessage>}
@@ -89,7 +101,14 @@ export function PlanChecklist({ items, today, interactive = false, onlyDate, sho
                       {item.done && <Check className="size-3.5" strokeWidth={3} />}
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className={cn("block text-sm font-medium", item.done && "text-muted-foreground line-through")}>{item.title}</span>
+                      <span
+                        className={cn(
+                          "block text-sm font-medium",
+                          item.done && "text-muted-foreground line-through",
+                        )}
+                      >
+                        {item.title}
+                      </span>
                       <span className="text-xs text-muted-foreground">
                         {SUBJECT_LABELS[item.subject]} · {formatMinutes(item.minutes)}
                       </span>

@@ -7,10 +7,23 @@ import { useState, useTransition } from "react";
 import { approvePlanAction, generatePlanAction, removePlanItemAction } from "@/app/actions/mentor";
 import { PlanChecklist } from "@/components/student/plan-checklist";
 import { Button } from "@/components/ui/button";
-import { Badge, Card, CardContent, CardDescription, CardHeader, CardTitle, FormMessage, Progress } from "@/components/ui/primitives";
+import {
+  Badge,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  FormMessage,
+  Progress,
+} from "@/components/ui/primitives";
 import { formatDate, formatWeekday } from "@/lib/utils";
 
-const SOURCE: Record<WeeklyPlanDTO["generatedBy"], string> = { ai: "Gerado pela IA", demo: "Gerado por regras (modo demo)", mentor: "Ajustado pelo mentor" };
+const SOURCE: Record<WeeklyPlanDTO["generatedBy"], string> = {
+  ai: "Gerado pela IA",
+  demo: "Gerado por regras (modo demo)",
+  mentor: "Ajustado pelo mentor",
+};
 
 export function PlanManager({
   studentId,
@@ -27,9 +40,14 @@ export function PlanManager({
 }) {
   const [pending, startTransition] = useTransition();
   const [busy, setBusy] = useState<string | null>(null);
-  const [feedback, setFeedback] = useState<{ tone: "error" | "success"; text: string } | null>(null);
+  const [feedback, setFeedback] = useState<{ tone: "error" | "success"; text: string } | null>(
+    null,
+  );
 
-  const run = (key: string, fn: () => Promise<{ ok: boolean; error?: string; message?: string }>) => {
+  const run = (
+    key: string,
+    fn: () => Promise<{ ok: boolean; error?: string; message?: string }>,
+  ) => {
     setBusy(key);
     setFeedback(null);
     startTransition(async () => {
@@ -49,7 +67,9 @@ export function PlanManager({
         <CardHeader>
           <CardTitle>Semana atual</CardTitle>
           <CardDescription>
-            {current ? `${formatDate(current.weekStart)} a ${formatDate(addDays(current.weekStart, 6))}` : "Sem plano aprovado"}
+            {current
+              ? `${formatDate(current.weekStart)} a ${formatDate(addDays(current.weekStart, 6))}`
+              : "Sem plano aprovado"}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -62,17 +82,24 @@ export function PlanManager({
                     {dueDone}/{dueCount}
                   </span>
                 </div>
-                <Progress value={dueCount ? (dueDone / dueCount) * 100 : 0} tone={dueCount && dueDone / dueCount < 0.5 ? "warning" : "success"} />
+                <Progress
+                  value={dueCount ? (dueDone / dueCount) * 100 : 0}
+                  tone={dueCount && dueDone / dueCount < 0.5 ? "warning" : "success"}
+                />
               </div>
               <details className="group">
-                <summary className="cursor-pointer text-sm font-medium text-primary">Ver tarefas da semana</summary>
+                <summary className="cursor-pointer text-sm font-medium text-primary">
+                  Ver tarefas da semana
+                </summary>
                 <div className="mt-4">
                   <PlanChecklist items={current.items} today={today} showProgress={false} />
                 </div>
               </details>
             </div>
           ) : (
-            <p className="text-sm text-muted-foreground">O aluno não tem plano aprovado nesta semana.</p>
+            <p className="text-sm text-muted-foreground">
+              O aluno não tem plano aprovado nesta semana.
+            </p>
           )}
         </CardContent>
       </Card>
@@ -82,7 +109,11 @@ export function PlanManager({
           <div className="space-y-1">
             <CardTitle className="flex flex-wrap items-center gap-2">
               Próxima semana
-              {next && <Badge tone={next.status === "approved" ? "success" : "primary"}>{next.status === "approved" ? "Aprovado" : "Rascunho"}</Badge>}
+              {next && (
+                <Badge tone={next.status === "approved" ? "success" : "primary"}>
+                  {next.status === "approved" ? "Aprovado" : "Rascunho"}
+                </Badge>
+              )}
             </CardTitle>
             <CardDescription>
               {formatDate(nextWeekStart)} a {formatDate(addDays(nextWeekStart, 6))}
@@ -107,7 +138,8 @@ export function PlanManager({
             <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed px-4 py-8 text-center">
               <ClipboardList className="size-6 text-muted-foreground" aria-hidden />
               <p className="text-sm text-muted-foreground">
-                A IA monta um rascunho a partir dos pontos fracos e da última nota. Você revisa e aprova antes de o aluno ver.
+                A IA monta um rascunho a partir dos pontos fracos e da última nota. Você revisa e
+                aprova antes de o aluno ver.
               </p>
             </div>
           ) : (
@@ -119,12 +151,18 @@ export function PlanManager({
                 </p>
               )}
               <p className="text-xs text-muted-foreground">
-                {SOURCE[next.generatedBy]} · {next.items.length} tarefas · {formatMinutes(next.items.reduce((s, i) => s + i.minutes, 0))}
+                {SOURCE[next.generatedBy]} · {next.items.length} tarefas ·{" "}
+                {formatMinutes(next.items.reduce((s, i) => s + i.minutes, 0))}
               </p>
               <ul className="max-h-96 space-y-1.5 overflow-y-auto pr-1" data-testid="draft-items">
                 {next.items.map((item) => (
-                  <li key={item.id} className="flex items-center gap-3 rounded-lg border px-3 py-2 text-sm">
-                    <span className="w-14 shrink-0 text-xs text-muted-foreground capitalize">{formatWeekday(item.date)}</span>
+                  <li
+                    key={item.id}
+                    className="flex items-center gap-3 rounded-lg border px-3 py-2 text-sm"
+                  >
+                    <span className="w-14 shrink-0 text-xs text-muted-foreground capitalize">
+                      {formatWeekday(item.date)}
+                    </span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-medium">{item.title}</span>
                       <span className="text-xs text-muted-foreground">
@@ -137,7 +175,11 @@ export function PlanManager({
                         className="rounded-md p-1.5 text-muted-foreground hover:bg-danger-soft hover:text-danger disabled:opacity-50"
                         aria-label={`Remover tarefa ${item.title}`}
                         disabled={pending}
-                        onClick={() => run(`rm-${item.id}`, () => removePlanItemAction(studentId, next.id, item.id))}
+                        onClick={() =>
+                          run(`rm-${item.id}`, () =>
+                            removePlanItemAction(studentId, next.id, item.id),
+                          )
+                        }
                       >
                         <Trash2 className="size-4" aria-hidden />
                       </button>

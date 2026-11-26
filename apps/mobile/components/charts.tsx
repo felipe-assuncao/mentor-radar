@@ -15,7 +15,13 @@ function palette(dark: boolean) {
   };
 }
 
-export function ScoreLineChart({ points, target }: { points: { label: string; value: number }[]; target: number | null }) {
+export function ScoreLineChart({
+  points,
+  target,
+}: {
+  points: { label: string; value: number }[];
+  target: number | null;
+}) {
   const dark = useColorScheme() === "dark";
   const colors = palette(dark);
   const [width, setWidth] = useState(0);
@@ -23,15 +29,24 @@ export function ScoreLineChart({ points, target }: { points: { label: string; va
   const pad = { top: 16, right: 12, bottom: 24, left: 36 };
 
   if (points.length === 0) {
-    return <Text className="py-6 text-center text-sm text-muted-foreground">Registre um simulado para ver a evolução.</Text>;
+    return (
+      <Text className="py-6 text-center text-sm text-muted-foreground">
+        Registre um simulado para ver a evolução.
+      </Text>
+    );
   }
 
   const values = points.map((p) => p.value).concat(target ? [target] : []);
   const min = Math.floor((Math.min(...values) - 30) / 50) * 50;
   const max = Math.ceil((Math.max(...values) + 30) / 50) * 50;
-  const x = (i: number) => pad.left + (points.length === 1 ? 0 : (i / (points.length - 1)) * (width - pad.left - pad.right));
-  const y = (v: number) => pad.top + (1 - (v - min) / (max - min)) * (height - pad.top - pad.bottom);
-  const path = points.map((p, i) => `${i === 0 ? "M" : "L"}${x(i).toFixed(1)},${y(p.value).toFixed(1)}`).join(" ");
+  const x = (i: number) =>
+    pad.left +
+    (points.length === 1 ? 0 : (i / (points.length - 1)) * (width - pad.left - pad.right));
+  const y = (v: number) =>
+    pad.top + (1 - (v - min) / (max - min)) * (height - pad.top - pad.bottom);
+  const path = points
+    .map((p, i) => `${i === 0 ? "M" : "L"}${x(i).toFixed(1)},${y(p.value).toFixed(1)}`)
+    .join(" ");
   const ticks = [min, (min + max) / 2, max];
 
   return (
@@ -43,7 +58,15 @@ export function ScoreLineChart({ points, target }: { points: { label: string; va
       {width > 0 ? (
         <Svg width={width} height={height}>
           {ticks.map((t) => (
-            <Line key={t} x1={pad.left} x2={width - pad.right} y1={y(t)} y2={y(t)} stroke={colors.grid} strokeDasharray="3 3" />
+            <Line
+              key={t}
+              x1={pad.left}
+              x2={width - pad.right}
+              y1={y(t)}
+              y2={y(t)}
+              stroke={colors.grid}
+              strokeDasharray="3 3"
+            />
           ))}
           {ticks.map((t) => (
             <SvgText key={`l-${t}`} x={4} y={y(t) + 4} fontSize={10} fill={colors.text}>
@@ -52,8 +75,20 @@ export function ScoreLineChart({ points, target }: { points: { label: string; va
           ))}
           {target ? (
             <>
-              <Line x1={pad.left} x2={width - pad.right} y1={y(target)} y2={y(target)} stroke={colors.primary} strokeDasharray="6 4" />
-              <SvgText x={width - pad.right - 56} y={y(target) - 4} fontSize={10} fill={colors.primary}>
+              <Line
+                x1={pad.left}
+                x2={width - pad.right}
+                y1={y(target)}
+                y2={y(target)}
+                stroke={colors.primary}
+                strokeDasharray="6 4"
+              />
+              <SvgText
+                x={width - pad.right - 56}
+                y={y(target) - 4}
+                fontSize={10}
+                fill={colors.primary}
+              >
                 {`Meta ${target}`}
               </SvgText>
             </>
@@ -93,7 +128,11 @@ export function ConsistencyHeatmap({ data }: { data: { date: string; minutes: nu
   return (
     <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)} className="gap-2">
       {size > 0 ? (
-        <Svg width={weeks * (size + gap)} height={7 * (size + gap)} accessibilityLabel={`${active} dias com estudo nas últimas 9 semanas`}>
+        <Svg
+          width={weeks * (size + gap)}
+          height={7 * (size + gap)}
+          accessibilityLabel={`${active} dias com estudo nas últimas 9 semanas`}
+        >
           {cells.map((cell, i) =>
             cell ? (
               <Rect
@@ -110,7 +149,9 @@ export function ConsistencyHeatmap({ data }: { data: { date: string; minutes: nu
           )}
         </Svg>
       ) : null}
-      <Text className="text-xs text-muted-foreground">{active} de {recent.length} dias com estudo</Text>
+      <Text className="text-xs text-muted-foreground">
+        {active} de {recent.length} dias com estudo
+      </Text>
     </View>
   );
 }

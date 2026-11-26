@@ -22,13 +22,18 @@ export function CredentialsForm({ mode }: { mode: "login" | "signup" }) {
     const result =
       mode === "login"
         ? await authClient.signIn.email({ email, password })
-        : await authClient.signUp.email({ email, password, name: String(data.get("name") ?? "").trim() });
+        : await authClient.signUp.email({
+            email,
+            password,
+            name: String(data.get("name") ?? "").trim(),
+          });
     setLoading(false);
     if (result.error) {
       setError(
         result.error.status === 401 || result.error.code === "INVALID_EMAIL_OR_PASSWORD"
           ? "E-mail ou senha incorretos."
-          : result.error.code === "USER_ALREADY_EXISTS" || result.error.code === "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL"
+          : result.error.code === "USER_ALREADY_EXISTS" ||
+              result.error.code === "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL"
             ? "Já existe uma conta com este e-mail."
             : (result.error.message ?? "Não foi possível continuar."),
       );
@@ -48,7 +53,11 @@ export function CredentialsForm({ mode }: { mode: "login" | "signup" }) {
       <Field label="E-mail" htmlFor="email">
         <Input id="email" name="email" type="email" autoComplete="email" required />
       </Field>
-      <Field label="Senha" htmlFor="password" hint={mode === "signup" ? "Mínimo de 8 caracteres" : undefined}>
+      <Field
+        label="Senha"
+        htmlFor="password"
+        hint={mode === "signup" ? "Mínimo de 8 caracteres" : undefined}
+      >
         <Input
           id="password"
           name="password"

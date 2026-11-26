@@ -21,7 +21,9 @@ export function MeetingForm({ studentId, today }: { studentId: string; today: st
   const [tasks, setTasks] = useState<TaskDraft[]>([]);
   const [pending, startTransition] = useTransition();
   const [busy, setBusy] = useState<"extract" | "save" | null>(null);
-  const [feedback, setFeedback] = useState<{ tone: "error" | "success"; text: string } | null>(null);
+  const [feedback, setFeedback] = useState<{ tone: "error" | "success"; text: string } | null>(
+    null,
+  );
 
   const extract = () => {
     setBusy("extract");
@@ -56,20 +58,26 @@ export function MeetingForm({ studentId, today }: { studentId: string; today: st
       const result = await saveMeetingAction({
         studentId,
         notes,
-        tasks: tasks.filter((t) => t.title.trim().length >= 3).map(({ title, owner, dueDate }) => ({ title: title.trim(), owner, dueDate })),
+        tasks: tasks
+          .filter((t) => t.title.trim().length >= 3)
+          .map(({ title, owner, dueDate }) => ({ title: title.trim(), owner, dueDate })),
       });
       setBusy(null);
       if (result.ok) {
         setNotes("");
         setTasks([]);
-        setFeedback({ tone: "success", text: "Encontro registrado. O risco do aluno já foi recalculado." });
+        setFeedback({
+          tone: "success",
+          text: "Encontro registrado. O risco do aluno já foi recalculado.",
+        });
       } else {
         setFeedback({ tone: "error", text: result.error });
       }
     });
   };
 
-  const update = (key: number, patch: Partial<TaskDraft>) => setTasks((ts) => ts.map((t) => (t.key === key ? { ...t, ...patch } : t)));
+  const update = (key: number, patch: Partial<TaskDraft>) =>
+    setTasks((ts) => ts.map((t) => (t.key === key ? { ...t, ...patch } : t)));
 
   return (
     <form
@@ -79,7 +87,11 @@ export function MeetingForm({ studentId, today }: { studentId: string; today: st
         save();
       }}
     >
-      <Field label="Anotações do encontro" htmlFor="notes" hint="Escreva livremente. A IA transforma os combinados em tarefas.">
+      <Field
+        label="Anotações do encontro"
+        htmlFor="notes"
+        hint="Escreva livremente. A IA transforma os combinados em tarefas."
+      >
         <Textarea
           id="notes"
           rows={5}
@@ -89,13 +101,25 @@ export function MeetingForm({ studentId, today }: { studentId: string; today: st
         />
       </Field>
       <div className="flex flex-wrap gap-2">
-        <Button type="button" variant="outline" onClick={extract} disabled={notes.trim().length < 10 || pending} loading={busy === "extract"} data-testid="extract-actions">
+        <Button
+          type="button"
+          variant="outline"
+          onClick={extract}
+          disabled={notes.trim().length < 10 || pending}
+          loading={busy === "extract"}
+          data-testid="extract-actions"
+        >
           <WandSparkles aria-hidden /> Extrair tarefas com IA
         </Button>
         <Button
           type="button"
           variant="ghost"
-          onClick={() => setTasks((ts) => [...ts, { key: nextKey++, title: "", owner: "student", dueDate: addDays(today, 7) }])}
+          onClick={() =>
+            setTasks((ts) => [
+              ...ts,
+              { key: nextKey++, title: "", owner: "student", dueDate: addDays(today, 7) },
+            ])
+          }
         >
           <Plus aria-hidden /> Tarefa manual
         </Button>
@@ -105,13 +129,31 @@ export function MeetingForm({ studentId, today }: { studentId: string; today: st
         <fieldset className="space-y-2">
           <legend className="mb-2 text-sm font-medium">Tarefas combinadas</legend>
           {tasks.map((task) => (
-            <div key={task.key} className="grid grid-cols-[1fr_auto] gap-2 rounded-lg border p-2 sm:grid-cols-[1fr_130px_150px_auto]">
-              <Input aria-label="Tarefa" value={task.title} onChange={(e) => update(task.key, { title: e.target.value })} className="col-span-2 sm:col-span-1" />
-              <Select aria-label="Responsável" value={task.owner} onChange={(e) => update(task.key, { owner: e.target.value as TaskDraft["owner"] })}>
+            <div
+              key={task.key}
+              className="grid grid-cols-[1fr_auto] gap-2 rounded-lg border p-2 sm:grid-cols-[1fr_130px_150px_auto]"
+            >
+              <Input
+                aria-label="Tarefa"
+                value={task.title}
+                onChange={(e) => update(task.key, { title: e.target.value })}
+                className="col-span-2 sm:col-span-1"
+              />
+              <Select
+                aria-label="Responsável"
+                value={task.owner}
+                onChange={(e) => update(task.key, { owner: e.target.value as TaskDraft["owner"] })}
+              >
                 <option value="student">Aluno</option>
                 <option value="mentor">Mentor</option>
               </Select>
-              <Input aria-label="Prazo" type="date" value={task.dueDate} min={today} onChange={(e) => update(task.key, { dueDate: e.target.value })} />
+              <Input
+                aria-label="Prazo"
+                type="date"
+                value={task.dueDate}
+                min={today}
+                onChange={(e) => update(task.key, { dueDate: e.target.value })}
+              />
               <button
                 type="button"
                 className="rounded-md px-2 text-muted-foreground hover:bg-danger-soft hover:text-danger"
@@ -126,7 +168,11 @@ export function MeetingForm({ studentId, today }: { studentId: string; today: st
       )}
 
       {feedback && <FormMessage tone={feedback.tone}>{feedback.text}</FormMessage>}
-      <Button type="submit" disabled={notes.trim().length < 10 || pending} loading={busy === "save"}>
+      <Button
+        type="submit"
+        disabled={notes.trim().length < 10 || pending}
+        loading={busy === "save"}
+      >
         Salvar encontro
       </Button>
     </form>

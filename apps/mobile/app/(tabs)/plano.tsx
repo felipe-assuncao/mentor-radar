@@ -18,7 +18,14 @@ export default function PlanScreen() {
       await queryClient.cancelQueries({ queryKey: ["plan"] });
       const previous = queryClient.getQueryData<{ plan: WeeklyPlanDTO | null }>(["plan"]);
       queryClient.setQueryData<{ plan: WeeklyPlanDTO | null }>(["plan"], (old) =>
-        old?.plan ? { plan: { ...old.plan, items: old.plan.items.map((i) => (i.id === id ? { ...i, done } : i)) } } : old,
+        old?.plan
+          ? {
+              plan: {
+                ...old.plan,
+                items: old.plan.items.map((i) => (i.id === id ? { ...i, done } : i)),
+              },
+            }
+          : old,
       );
       return { previous };
     },
@@ -41,7 +48,10 @@ export default function PlanScreen() {
     return (
       <Screen>
         <Title>Plano da semana</Title>
-        <Banner tone="info">Seu mentor ainda não aprovou o plano desta semana. Assim que ele aprovar, as tarefas aparecem aqui.</Banner>
+        <Banner tone="info">
+          Seu mentor ainda não aprovou o plano desta semana. Assim que ele aprovar, as tarefas
+          aparecem aqui.
+        </Banner>
       </Screen>
     );
   }
@@ -53,7 +63,10 @@ export default function PlanScreen() {
     <Screen>
       <Title subtitle={`${done} de ${data.items.length} tarefas concluídas`}>Plano da semana</Title>
       <View className="h-2 overflow-hidden rounded-full bg-muted">
-        <View className="h-full rounded-full bg-success" style={{ width: `${(done / Math.max(1, data.items.length)) * 100}%` }} />
+        <View
+          className="h-full rounded-full bg-success"
+          style={{ width: `${(done / Math.max(1, data.items.length)) * 100}%` }}
+        />
       </View>
       {data.rationale ? <Banner tone="info">{data.rationale}</Banner> : null}
       {days.map((date) => (
@@ -73,11 +86,17 @@ export default function PlanScreen() {
                 onPress={() => toggle.mutate({ id: item.id, done: !item.done })}
                 className="flex-row items-center gap-3 rounded-xl border border-border p-3 active:opacity-70"
               >
-                <View className={`h-6 w-6 items-center justify-center rounded-md border-2 ${item.done ? "border-success bg-success" : "border-border"}`}>
+                <View
+                  className={`h-6 w-6 items-center justify-center rounded-md border-2 ${item.done ? "border-success bg-success" : "border-border"}`}
+                >
                   {item.done ? <Text className="text-xs font-bold text-white">✓</Text> : null}
                 </View>
                 <View className="flex-1">
-                  <Text className={`text-sm font-medium ${item.done ? "text-muted-foreground line-through" : "text-foreground"}`}>{item.title}</Text>
+                  <Text
+                    className={`text-sm font-medium ${item.done ? "text-muted-foreground line-through" : "text-foreground"}`}
+                  >
+                    {item.title}
+                  </Text>
                   <Text className="text-xs text-muted-foreground">
                     {SUBJECT_LABELS[item.subject]} · {formatMinutes(item.minutes)}
                   </Text>
@@ -86,7 +105,9 @@ export default function PlanScreen() {
             ))}
         </Card>
       ))}
-      {toggle.isError ? <Banner tone="danger">Não foi possível salvar. Tente de novo.</Banner> : null}
+      {toggle.isError ? (
+        <Banner tone="danger">Não foi possível salvar. Tente de novo.</Banner>
+      ) : null}
     </Screen>
   );
 }

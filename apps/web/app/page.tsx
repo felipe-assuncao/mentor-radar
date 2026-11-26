@@ -52,14 +52,17 @@ export default async function Home() {
         <section className="grid items-center gap-12 lg:grid-cols-[1.2fr_1fr]">
           <div className="space-y-6">
             <p className="inline-flex items-center gap-2 rounded-full border bg-card px-3 py-1 text-xs font-medium text-muted-foreground">
-              <span className="size-1.5 rounded-full bg-success" aria-hidden /> Proposta de produto · dados fictícios
+              <span className="size-1.5 rounded-full bg-success" aria-hidden /> Proposta de produto
+              · dados fictícios
             </p>
             <h1 className="text-4xl leading-[1.1] font-semibold tracking-tight sm:text-5xl">
-              Escale a mentoria para o ENEM <span className="text-primary">sem perder o olhar individual.</span>
+              Escale a mentoria para o ENEM{" "}
+              <span className="text-primary">sem perder o olhar individual.</span>
             </h1>
             <p className="max-w-xl text-lg text-muted-foreground">
-              O Mentor Radar mostra quais alunos estão esfriando antes que desistam, prepara cada encontro em segundos e
-              mantém o plano de estudos ajustado aos pontos fracos de cada um.
+              O Mentor Radar mostra quais alunos estão esfriando antes que desistam, prepara cada
+              encontro em segundos e mantém o plano de estudos ajustado aos pontos fracos de cada
+              um.
             </p>
             <div className="flex flex-wrap gap-3">
               <Link href="/login" className={buttonClasses("default", "lg")}>
@@ -73,13 +76,19 @@ export default async function Home() {
           {env.NEXT_PUBLIC_DEMO_MODE && (
             <Card className="p-6">
               <p className="mb-1 font-semibold">Entre em 1 clique</p>
-              <p className="mb-5 text-sm text-muted-foreground">Cada perfil mostra uma parte do produto.</p>
+              <p className="mb-5 text-sm text-muted-foreground">
+                Cada perfil mostra uma parte do produto.
+              </p>
               <DemoButtons />
             </Card>
           )}
         </section>
 
-        <section id="como-funciona" className="mt-24 grid gap-4 sm:grid-cols-2" aria-label="Funcionalidades">
+        <section
+          id="como-funciona"
+          className="mt-24 grid gap-4 sm:grid-cols-2"
+          aria-label="Funcionalidades"
+        >
           {FEATURES.map(({ icon: Icon, title, text }) => (
             <Card key={title} className="p-6">
               <div className="mb-4 flex size-10 items-center justify-center rounded-lg bg-accent text-accent-foreground">

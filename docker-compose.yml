@@ -27,7 +27,8 @@ services:
       DATABASE_URL: postgres://mentor:mentor@postgres:5432/mentor_radar
       DEMO_PASSWORD: ${DEMO_PASSWORD:-mentor-radar-demo}
     # migrations + dados de demonstração
-    command: ["sh", "-c", "node --import tsx scripts/migrate.ts && node --import tsx scripts/seed.ts"]
+    command:
+      ["sh", "-c", "node --import tsx scripts/migrate.ts && node --import tsx scripts/seed.ts"]
     depends_on:
       postgres:
         condition: service_healthy

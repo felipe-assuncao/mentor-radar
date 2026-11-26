@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { addDays, daysBetween, startOfWeek, todayISO } from "./dates";
-import { averageScore, buildHeatmap, computeStreak, planCompletionToDate, windowStats } from "./evolution";
+import {
+  averageScore,
+  buildHeatmap,
+  computeStreak,
+  planCompletionToDate,
+  windowStats,
+} from "./evolution";
 import { formatMinutes } from "./format";
 import { generateRulePlan } from "./planning";
 import { linearRegressionSlope } from "./stats";
@@ -27,7 +33,8 @@ describe("datas", () => {
 });
 
 describe("computeStreak", () => {
-  const days = (n: number, offset = 0) => Array.from({ length: n }, (_, i) => addDays(TODAY, -(i + offset)));
+  const days = (n: number, offset = 0) =>
+    Array.from({ length: n }, (_, i) => addDays(TODAY, -(i + offset)));
 
   it("conta dias seguidos até hoje", () => {
     expect(computeStreak(days(5), TODAY)).toBe(5);
@@ -53,7 +60,9 @@ describe("buildHeatmap", () => {
 
 describe("estatísticas", () => {
   it("averageScore faz a média das 5 áreas", () => {
-    expect(averageScore({ linguagens: 600, humanas: 600, natureza: 600, matematica: 600, redacao: 900 })).toBe(660);
+    expect(
+      averageScore({ linguagens: 600, humanas: 600, natureza: 600, matematica: 600, redacao: 900 }),
+    ).toBe(660);
   });
 
   it("slope de série constante é zero e de série crescente é positivo", () => {
@@ -67,7 +76,13 @@ describe("estatísticas", () => {
       [
         { date: TODAY, minutes: 60, questionsDone: 20, questionsCorrect: 15, mood: 4 },
         { date: addDays(TODAY, -1), minutes: 30, questionsDone: 20, questionsCorrect: 13, mood: 3 },
-        { date: addDays(TODAY, -10), minutes: 300, questionsDone: 100, questionsCorrect: 0, mood: 1 },
+        {
+          date: addDays(TODAY, -10),
+          minutes: 300,
+          questionsDone: 100,
+          questionsCorrect: 0,
+          mood: 1,
+        },
       ],
       TODAY,
     );
@@ -117,7 +132,9 @@ describe("generateRulePlan", () => {
   });
 
   it("respeita as horas disponíveis por dia", () => {
-    const monday = plan.items.filter((i) => i.date === "2026-11-23").reduce((s, i) => s + i.minutes, 0);
+    const monday = plan.items
+      .filter((i) => i.date === "2026-11-23")
+      .reduce((s, i) => s + i.minutes, 0);
     expect(monday).toBeLessThanOrEqual(5 * 60);
     expect(monday).toBeGreaterThanOrEqual(4 * 60);
   });

@@ -1,12 +1,22 @@
 import type { ReactNode } from "react";
-import { ActivityIndicator, Pressable, ScrollView, Text, View, type PressableProps } from "react-native";
+import {
+  ActivityIndicator,
+  Pressable,
+  ScrollView,
+  Text,
+  View,
+  type PressableProps,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export function Screen({ children, scroll = true }: { children: ReactNode; scroll?: boolean }) {
   return (
     <SafeAreaView edges={["top"]} className="flex-1 bg-background">
       {scroll ? (
-        <ScrollView contentContainerClassName="gap-4 px-4 pb-10 pt-2" keyboardShouldPersistTaps="handled">
+        <ScrollView
+          contentContainerClassName="gap-4 px-4 pb-10 pt-2"
+          keyboardShouldPersistTaps="handled"
+        >
           {children}
         </ScrollView>
       ) : (
@@ -28,7 +38,11 @@ export function Title({ children, subtitle }: { children: ReactNode; subtitle?: 
 }
 
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <View className={`gap-3 rounded-xl border border-border bg-card p-4 ${className}`}>{children}</View>;
+  return (
+    <View className={`gap-3 rounded-xl border border-border bg-card p-4 ${className}`}>
+      {children}
+    </View>
+  );
 }
 
 export function SectionTitle({ children }: { children: ReactNode }) {
@@ -42,7 +56,14 @@ interface ButtonProps extends Omit<PressableProps, "children"> {
   icon?: ReactNode;
 }
 
-export function Button({ title, variant = "primary", loading, disabled, icon, ...props }: ButtonProps) {
+export function Button({
+  title,
+  variant = "primary",
+  loading,
+  disabled,
+  icon,
+  ...props
+}: ButtonProps) {
   const base = "h-12 flex-row items-center justify-center gap-2 rounded-xl px-5";
   const styles = {
     primary: "bg-primary",
@@ -67,21 +88,34 @@ export function Button({ title, variant = "primary", loading, disabled, icon, ..
 export function Stat({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
     <View className="min-w-[46%] flex-1 gap-1 rounded-xl border border-border bg-card p-4">
-      <Text className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{label}</Text>
+      <Text className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+        {label}
+      </Text>
       <Text className="text-2xl font-bold text-foreground">{value}</Text>
       {hint ? <Text className="text-xs text-muted-foreground">{hint}</Text> : null}
     </View>
   );
 }
 
-export function Banner({ tone, children }: { tone: "info" | "success" | "warning" | "danger"; children: ReactNode }) {
+export function Banner({
+  tone,
+  children,
+}: {
+  tone: "info" | "success" | "warning" | "danger";
+  children: ReactNode;
+}) {
   const styles = {
     info: "bg-accent",
     success: "bg-success/15",
     warning: "bg-warning/15",
     danger: "bg-danger/15",
   }[tone];
-  const text = { info: "text-accent-foreground", success: "text-success", warning: "text-warning", danger: "text-danger" }[tone];
+  const text = {
+    info: "text-accent-foreground",
+    success: "text-success",
+    warning: "text-warning",
+    danger: "text-danger",
+  }[tone];
   return (
     <View accessibilityRole="alert" className={`rounded-xl px-4 py-3 ${styles}`}>
       <Text className={`text-sm font-medium ${text}`}>{children}</Text>

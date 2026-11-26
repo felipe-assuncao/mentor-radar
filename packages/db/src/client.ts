@@ -24,7 +24,9 @@ export const DEFAULT_DATABASE_URL = "pglite:.data/pglite";
 
 /** Pasta das migrations SQL. Resolvida só quando necessária (scripts e testes), nunca no bundle do Next. */
 function migrationsFolder(): string {
-  return process.env.MIGRATIONS_DIR ?? resolve(dirname(fileURLToPath(import.meta.url)), "..", "drizzle");
+  return (
+    process.env.MIGRATIONS_DIR ?? resolve(dirname(fileURLToPath(import.meta.url)), "..", "drizzle")
+  );
 }
 
 /** Sobe diretórios até achar a raiz do monorepo (onde fica o pnpm-workspace.yaml). */
@@ -63,12 +65,16 @@ function closeOnShutdown(client: PGlite) {
  */
 export function createDb(url: string = process.env.DATABASE_URL || DEFAULT_DATABASE_URL): DbHandle {
   if (url.startsWith("postgres://") || url.startsWith("postgresql://")) {
-    const pool = new pg.Pool({ connectionString: url, max: Number(process.env.DATABASE_POOL_SIZE ?? 10) });
+    const pool = new pg.Pool({
+      connectionString: url,
+      max: Number(process.env.DATABASE_POOL_SIZE ?? 10),
+    });
     const db = drizzlePg(pool, { schema }) as unknown as Database;
     return {
       db,
       kind: "postgres",
-      migrate: () => migratePg(drizzlePg(pool, { schema }), { migrationsFolder: migrationsFolder() }),
+      migrate: () =>
+        migratePg(drizzlePg(pool, { schema }), { migrationsFolder: migrationsFolder() }),
       close: () => pool.end(),
     };
   }

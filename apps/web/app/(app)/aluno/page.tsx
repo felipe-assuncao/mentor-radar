@@ -6,7 +6,16 @@ import { Heatmap } from "@/components/charts/heatmap";
 import { ScoresChart } from "@/components/charts/scores-chart";
 import { PlanChecklist } from "@/components/student/plan-checklist";
 import { buttonClasses } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState, PageHeader, StatCard } from "@/components/ui/primitives";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  EmptyState,
+  PageHeader,
+  StatCard,
+} from "@/components/ui/primitives";
 import { getTodayCheckin } from "@/lib/services/checkins";
 import { listMeetings } from "@/lib/services/meetings";
 import { getPlan } from "@/lib/services/plans";
@@ -25,7 +34,9 @@ export default async function StudentHome() {
     listMeetings(ctx, undefined, 3),
   ]);
   const firstName = profile.name.split(" ")[0];
-  const openTasks = meetings.flatMap((m) => m.tasks.filter((t) => !t.done && t.owner === "student")).slice(0, 4);
+  const openTasks = meetings
+    .flatMap((m) => m.tasks.filter((t) => !t.done && t.owner === "student"))
+    .slice(0, 4);
   const todayItems = plan?.items.filter((i) => i.date === ctx.today) ?? [];
 
   return (
@@ -48,7 +59,9 @@ export default async function StudentHome() {
             </div>
             <div>
               <p className="font-medium">Você ainda não fez o check-in de hoje</p>
-              <p className="text-sm text-muted-foreground">Leva menos de 30 segundos e mantém sua sequência.</p>
+              <p className="text-sm text-muted-foreground">
+                Leva menos de 30 segundos e mantém sua sequência.
+              </p>
             </div>
           </div>
           <Link href="/aluno/checkin" className={buttonClasses("default")}>
@@ -58,12 +71,27 @@ export default async function StudentHome() {
       )}
 
       <div className="mb-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-        <StatCard label="Sequência" value={`${evolution.streak} ${evolution.streak === 1 ? "dia" : "dias"}`} hint="dias seguidos com check-in" icon={<Flame />} tone={evolution.streak >= 3 ? "success" : "default"} />
-        <StatCard label="Estudo · 7 dias" value={formatMinutes(evolution.last7.minutes)} hint={`${formatMinutes(evolution.last7.minutes / 7)} por dia em média`} icon={<CalendarCheck />} />
+        <StatCard
+          label="Sequência"
+          value={`${evolution.streak} ${evolution.streak === 1 ? "dia" : "dias"}`}
+          hint="dias seguidos com check-in"
+          icon={<Flame />}
+          tone={evolution.streak >= 3 ? "success" : "default"}
+        />
+        <StatCard
+          label="Estudo · 7 dias"
+          value={formatMinutes(evolution.last7.minutes)}
+          hint={`${formatMinutes(evolution.last7.minutes / 7)} por dia em média`}
+          icon={<CalendarCheck />}
+        />
         <StatCard
           label="Questões · 7 dias"
           value={evolution.last7.questions}
-          hint={evolution.last7.accuracy === null ? "sem questões registradas" : `${Math.round(evolution.last7.accuracy * 100)}% de acerto`}
+          hint={
+            evolution.last7.accuracy === null
+              ? "sem questões registradas"
+              : `${Math.round(evolution.last7.accuracy * 100)}% de acerto`
+          }
           icon={<TrendingUp />}
         />
         <StatCard
@@ -77,7 +105,9 @@ export default async function StudentHome() {
                 : `faltam ${evolution.gapToTarget} para ${evolution.targetScore}`
           }
           icon={<Target />}
-          tone={evolution.gapToTarget !== null && evolution.gapToTarget <= 0 ? "success" : "default"}
+          tone={
+            evolution.gapToTarget !== null && evolution.gapToTarget <= 0 ? "success" : "default"
+          }
         />
       </div>
 
@@ -96,7 +126,9 @@ export default async function StudentHome() {
           <CardHeader>
             <CardTitle>Hoje no plano</CardTitle>
             <CardDescription>
-              {todayItems.length ? `${todayItems.filter((i) => i.done).length} de ${todayItems.length} feitas · ` : ""}
+              {todayItems.length
+                ? `${todayItems.filter((i) => i.done).length} de ${todayItems.length} feitas · `
+                : ""}
               <Link href="/aluno/plano" className="font-medium text-primary hover:underline">
                 ver semana
               </Link>
@@ -105,12 +137,24 @@ export default async function StudentHome() {
           <CardContent>
             {plan ? (
               todayItems.length ? (
-                <PlanChecklist items={plan.items} today={ctx.today} interactive onlyDate={ctx.today} showProgress={false} />
+                <PlanChecklist
+                  items={plan.items}
+                  today={ctx.today}
+                  interactive
+                  onlyDate={ctx.today}
+                  showProgress={false}
+                />
               ) : (
-                <p className="text-sm text-muted-foreground">Nenhuma tarefa para hoje. Aproveite para revisar!</p>
+                <p className="text-sm text-muted-foreground">
+                  Nenhuma tarefa para hoje. Aproveite para revisar!
+                </p>
               )
             ) : (
-              <EmptyState icon={<ClipboardList />} title="Sem plano aprovado" description="Seu mentor ainda não aprovou o plano desta semana." />
+              <EmptyState
+                icon={<ClipboardList />}
+                title="Sem plano aprovado"
+                description="Seu mentor ainda não aprovou o plano desta semana."
+              />
             )}
           </CardContent>
         </Card>
@@ -118,7 +162,9 @@ export default async function StudentHome() {
         <Card className="lg:col-span-2">
           <CardHeader>
             <CardTitle>Constância</CardTitle>
-            <CardDescription>Cada quadrado é um dia; quanto mais escuro, mais tempo de estudo.</CardDescription>
+            <CardDescription>
+              Cada quadrado é um dia; quanto mais escuro, mais tempo de estudo.
+            </CardDescription>
           </CardHeader>
           <CardContent>
             <Heatmap data={evolution.heatmap} />
@@ -128,14 +174,21 @@ export default async function StudentHome() {
         <Card>
           <CardHeader>
             <CardTitle>Combinados com o mentor</CardTitle>
-            <CardDescription>{meetings[0] ? `Último encontro em ${meetings[0].date.split("-").reverse().join("/")}` : "Nenhum encontro ainda"}</CardDescription>
+            <CardDescription>
+              {meetings[0]
+                ? `Último encontro em ${meetings[0].date.split("-").reverse().join("/")}`
+                : "Nenhum encontro ainda"}
+            </CardDescription>
           </CardHeader>
           <CardContent>
             {openTasks.length ? (
               <ul className="space-y-2.5">
                 {openTasks.map((t) => (
                   <li key={t.id} className="flex items-start gap-2 text-sm">
-                    <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-primary" aria-hidden />
+                    <span
+                      className="mt-1.5 size-1.5 shrink-0 rounded-full bg-primary"
+                      aria-hidden
+                    />
                     {t.title}
                   </li>
                 ))}

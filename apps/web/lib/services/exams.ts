@@ -21,7 +21,9 @@ export async function listExams(ctx: ServiceContext, studentId?: string): Promis
 export async function createExam(ctx: ServiceContext, input: MockExamInput): Promise<MockExamDTO> {
   const student = await getOwnStudent(ctx);
   if (input.date > ctx.today) {
-    throw new ValidationError("A data do simulado não pode estar no futuro", [{ path: "date", message: "Data no futuro" }]);
+    throw new ValidationError("A data do simulado não pode estar no futuro", [
+      { path: "date", message: "Data no futuro" },
+    ]);
   }
   const [row] = await ctx.db
     .insert(mockExams)

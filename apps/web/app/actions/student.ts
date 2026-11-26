@@ -9,13 +9,21 @@ import { togglePlanItem } from "@/lib/services/plans";
 import { completeOnboarding } from "@/lib/services/students";
 
 export async function saveCheckinAction(input: unknown) {
-  const result = await runAction(["student"], (ctx) => upsertCheckin(ctx, parseOrThrow(checkinInput, input)), "Check-in salvo!");
+  const result = await runAction(
+    ["student"],
+    (ctx) => upsertCheckin(ctx, parseOrThrow(checkinInput, input)),
+    "Check-in salvo!",
+  );
   if (result.ok) revalidatePath("/aluno", "layout");
   return result;
 }
 
 export async function saveExamAction(input: unknown) {
-  const result = await runAction(["student"], (ctx) => createExam(ctx, parseOrThrow(mockExamInput, input)), "Simulado registrado!");
+  const result = await runAction(
+    ["student"],
+    (ctx) => createExam(ctx, parseOrThrow(mockExamInput, input)),
+    "Simulado registrado!",
+  );
   if (result.ok) revalidatePath("/aluno", "layout");
   return result;
 }
@@ -27,7 +35,9 @@ export async function togglePlanItemAction(itemId: string, done: boolean) {
 }
 
 export async function saveOnboardingAction(input: unknown) {
-  const result = await runAction(["student"], (ctx) => completeOnboarding(ctx, parseOrThrow(onboardingInput, input)));
+  const result = await runAction(["student"], (ctx) =>
+    completeOnboarding(ctx, parseOrThrow(onboardingInput, input)),
+  );
   if (result.ok) revalidatePath("/aluno", "layout");
   return result;
 }

@@ -8,7 +8,14 @@ import {
   planCompletionFactor,
   studyDropFactor,
 } from "./factors";
-import type { FactorSignal, RiskConfig, RiskFactor, RiskInput, RiskReason, RiskResult } from "./types";
+import type {
+  FactorSignal,
+  RiskConfig,
+  RiskFactor,
+  RiskInput,
+  RiskReason,
+  RiskResult,
+} from "./types";
 
 const FACTORS: Record<RiskFactor, (input: RiskInput) => FactorSignal | null> = {
   inactivity: inactivityFactor,
@@ -32,14 +39,20 @@ export function riskLevel(score: number, thresholds = DEFAULT_RISK_CONFIG.thresh
  * normalizada para 0–100 mesmo que os pesos customizados não somem 100.
  * A IA nunca participa deste cálculo — ela só recebe o resultado como contexto.
  */
-export function computeRisk(input: RiskInput, config: RiskConfig = DEFAULT_RISK_CONFIG): RiskResult {
+export function computeRisk(
+  input: RiskInput,
+  config: RiskConfig = DEFAULT_RISK_CONFIG,
+): RiskResult {
   const totalWeight = Object.values(config.weights).reduce((sum, w) => sum + Math.max(0, w), 0);
   if (totalWeight <= 0) throw new Error("A soma dos pesos de risco precisa ser maior que zero");
 
   const reasons: RiskReason[] = [];
   let raw = 0;
 
-  for (const [factor, evaluate] of Object.entries(FACTORS) as [RiskFactor, (i: RiskInput) => FactorSignal | null][]) {
+  for (const [factor, evaluate] of Object.entries(FACTORS) as [
+    RiskFactor,
+    (i: RiskInput) => FactorSignal | null,
+  ][]) {
     const weight = Math.max(0, config.weights[factor]);
     if (weight === 0) continue;
     const result = evaluate(input);

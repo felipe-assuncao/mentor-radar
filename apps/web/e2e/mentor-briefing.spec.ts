@@ -17,7 +17,9 @@ test("mentor vê o radar, prepara o encontro com IA e aprova o plano", async ({ 
   const briefing = page.getByTestId("briefing-content");
   await expect(briefing.getByText("Perguntas sugeridas")).toBeVisible({ timeout: 20_000 });
   await expect(briefing.getByText("Ações recomendadas")).toBeVisible({ timeout: 20_000 });
-  await expect(page.getByText(/Modo demo|Gerado pela IA|Em cache/)).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText(/Modo demo|Gerado pela IA|Em cache/)).toBeVisible({
+    timeout: 20_000,
+  });
 
   await page.getByTestId("generate-plan").click();
   await expect(page.getByTestId("draft-items").locator("li").first()).toBeVisible();
@@ -32,20 +34,28 @@ test("mentor registra o encontro com tarefas extraídas das anotações", async 
 
   await page
     .getByLabel("Anotações do encontro")
-    .fill("Conversamos sobre o simulado. Combinamos: refazer as questões erradas de Química até amanhã; enviar a redação nova na sexta.");
+    .fill(
+      "Conversamos sobre o simulado. Combinamos: refazer as questões erradas de Química até amanhã; enviar a redação nova na sexta.",
+    );
   await page.getByTestId("extract-actions").click();
   await expect(page.getByText(/tarefa\(s\) extraída\(s\)/)).toBeVisible();
-  await expect(page.getByRole("textbox", { name: "Tarefa" }).first()).toHaveValue(/Refazer as questões erradas/);
+  await expect(page.getByRole("textbox", { name: "Tarefa" }).first()).toHaveValue(
+    /Refazer as questões erradas/,
+  );
 
   await page.getByRole("button", { name: "Salvar encontro" }).click();
-  await expect(page.getByText("Encontro registrado. O risco do aluno já foi recalculado.")).toBeVisible();
+  await expect(
+    page.getByText("Encontro registrado. O risco do aluno já foi recalculado."),
+  ).toBeVisible();
 });
 
 test("mentor não abre a ficha de aluno de outro mentor", async ({ page }) => {
   await demoLogin(page, "mentor");
   // Para o mentor, o filtro por outro mentor é ignorado: ele só recebe a própria carteira.
   const own = (await (await page.request.get("/api/v1/radar")).json()) as { studentId: string }[];
-  const tryOther = (await (await page.request.get("/api/v1/radar?mentorId=seed-mentor-2")).json()) as { studentId: string }[];
+  const tryOther = (await (
+    await page.request.get("/api/v1/radar?mentorId=seed-mentor-2")
+  ).json()) as { studentId: string }[];
   expect(tryOther.map((r) => r.studentId).sort()).toEqual(own.map((r) => r.studentId).sort());
 
   // E a coordenação não é acessível para o mentor.

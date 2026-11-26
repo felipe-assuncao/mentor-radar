@@ -9,8 +9,16 @@ import { localToday, shortDate } from "@/lib/dates";
 export default function ExamsScreen() {
   const queryClient = useQueryClient();
   const exams = useQuery({ queryKey: ["exams"], queryFn: api.exams });
-  const [scores, setScores] = useState<Record<Area, string>>({ linguagens: "", humanas: "", natureza: "", matematica: "", redacao: "" });
-  const [feedback, setFeedback] = useState<{ tone: "success" | "danger"; text: string } | null>(null);
+  const [scores, setScores] = useState<Record<Area, string>>({
+    linguagens: "",
+    humanas: "",
+    natureza: "",
+    matematica: "",
+    redacao: "",
+  });
+  const [feedback, setFeedback] = useState<{ tone: "success" | "danger"; text: string } | null>(
+    null,
+  );
 
   const save = useMutation({
     mutationFn: api.saveExam,
@@ -19,7 +27,11 @@ export default function ExamsScreen() {
       setScores({ linguagens: "", humanas: "", natureza: "", matematica: "", redacao: "" });
       await queryClient.invalidateQueries();
     },
-    onError: (error) => setFeedback({ tone: "danger", text: error instanceof ApiRequestError ? error.message : "Sem conexão. Tente de novo." }),
+    onError: (error) =>
+      setFeedback({
+        tone: "danger",
+        text: error instanceof ApiRequestError ? error.message : "Sem conexão. Tente de novo.",
+      }),
   });
 
   const submit = () => {
@@ -77,7 +89,9 @@ export default function ExamsScreen() {
             <View className="flex-row justify-between">
               {AREAS.map((a) => (
                 <View key={a} className="items-center">
-                  <Text className="text-[10px] uppercase text-muted-foreground">{AREA_LABELS[a].slice(0, 3)}</Text>
+                  <Text className="text-[10px] uppercase text-muted-foreground">
+                    {AREA_LABELS[a].slice(0, 3)}
+                  </Text>
                   <Text className="text-sm font-medium text-foreground">{exam.scores[a]}</Text>
                 </View>
               ))}

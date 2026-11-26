@@ -51,10 +51,18 @@ export function ReassignControl({
           </option>
         ))}
       </Select>
-      <Button size="sm" onClick={save} disabled={!changed} loading={pending} data-testid="reassign-save">
+      <Button
+        size="sm"
+        onClick={save}
+        disabled={!changed}
+        loading={pending}
+        data-testid="reassign-save"
+      >
         Mover
       </Button>
-      {status === "saved" && !changed && <Check className="size-4 text-success" aria-label="Salvo" />}
+      {status === "saved" && !changed && (
+        <Check className="size-4 text-success" aria-label="Salvo" />
+      )}
       {status === "error" && (
         <span role="alert" className="text-xs text-danger">
           {error}

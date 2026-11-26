@@ -98,7 +98,10 @@ export const students = pgTable(
     targetUniversity: text("target_university"),
     targetScore: smallint("target_score"),
     dailyHours: real("daily_hours"),
-    weakSubjects: text("weak_subjects").array().notNull().default(sql`'{}'::text[]`),
+    weakSubjects: text("weak_subjects")
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
     reminderTime: text("reminder_time").notNull().default("20:00"),
     enrolledAt: date("enrolled_at").notNull().defaultNow(),
     onboardedAt: timestamp("onboarded_at", { withTimezone: true }),
@@ -106,8 +109,14 @@ export const students = pgTable(
   },
   (t) => [
     index("students_mentor_idx").on(t.mentorId),
-    check("students_target_score_range", sql`${t.targetScore} IS NULL OR ${t.targetScore} BETWEEN 300 AND 1000`),
-    check("students_daily_hours_range", sql`${t.dailyHours} IS NULL OR ${t.dailyHours} BETWEEN 0.5 AND 16`),
+    check(
+      "students_target_score_range",
+      sql`${t.targetScore} IS NULL OR ${t.targetScore} BETWEEN 300 AND 1000`,
+    ),
+    check(
+      "students_daily_hours_range",
+      sql`${t.dailyHours} IS NULL OR ${t.dailyHours} BETWEEN 0.5 AND 16`,
+    ),
   ],
 );
 
@@ -128,7 +137,10 @@ export const checkins = pgTable(
   (t) => [
     uniqueIndex("checkins_student_date_uq").on(t.studentId, t.date),
     check("checkins_mood_range", sql`${t.mood} BETWEEN 1 AND 5`),
-    check("checkins_questions_valid", sql`${t.questionsCorrect} >= 0 AND ${t.questionsCorrect} <= ${t.questionsDone}`),
+    check(
+      "checkins_questions_valid",
+      sql`${t.questionsCorrect} >= 0 AND ${t.questionsCorrect} <= ${t.questionsDone}`,
+    ),
   ],
 );
 

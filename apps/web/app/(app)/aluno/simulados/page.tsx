@@ -2,7 +2,14 @@ import { AREAS, AREA_LABELS } from "@mentor-radar/shared";
 import type { Metadata } from "next";
 import { ScoresChart } from "@/components/charts/scores-chart";
 import { ExamForm } from "@/components/student/exam-form";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle, PageHeader } from "@/components/ui/primitives";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  PageHeader,
+} from "@/components/ui/primitives";
 import { listExams } from "@/lib/services/exams";
 import { studentPage } from "@/lib/student-page";
 import { formatDate } from "@/lib/utils";
@@ -12,11 +19,16 @@ export const metadata: Metadata = { title: "Simulados" };
 export default async function ExamsPage() {
   const { ctx, profile } = await studentPage();
   const exams = await listExams(ctx);
-  const chartData = [...exams].reverse().map((e) => ({ date: e.date, name: e.name, average: e.average, ...e.scores }));
+  const chartData = [...exams]
+    .reverse()
+    .map((e) => ({ date: e.date, name: e.name, average: e.average, ...e.scores }));
 
   return (
     <>
-      <PageHeader title="Simulados" description="Registre suas notas por área para acompanhar a evolução até a nota de corte." />
+      <PageHeader
+        title="Simulados"
+        description="Registre suas notas por área para acompanhar a evolução até a nota de corte."
+      />
       <div className="grid gap-6">
         <Card>
           <CardHeader>
@@ -69,7 +81,9 @@ export default async function ExamsPage() {
                           {e.scores[a]}
                         </td>
                       ))}
-                      <td className="py-2.5 pl-2 text-right font-semibold tabular-nums">{e.average}</td>
+                      <td className="py-2.5 pl-2 text-right font-semibold tabular-nums">
+                        {e.average}
+                      </td>
                     </tr>
                   ))}
                 </tbody>

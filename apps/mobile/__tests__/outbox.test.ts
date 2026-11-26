@@ -39,7 +39,11 @@ describe("fila offline de check-ins", () => {
   });
 
   it("não engole erros de validação do servidor", async () => {
-    const outbox = createOutbox(new MemoryStorage(), () => Promise.reject(new Rejected("inválido")), isRetryable);
+    const outbox = createOutbox(
+      new MemoryStorage(),
+      () => Promise.reject(new Rejected("inválido")),
+      isRetryable,
+    );
     await expect(outbox.submit(checkin("2026-11-26"))).rejects.toThrow("inválido");
     expect(await outbox.list()).toHaveLength(0);
   });
@@ -88,7 +92,11 @@ describe("fila offline de check-ins", () => {
   it("descarta itens recusados pelo servidor para não travar a fila", async () => {
     const storage = new MemoryStorage();
     await createOutbox(storage, networkDown, isRetryable).submit(checkin("2026-10-01"));
-    const result = await createOutbox(storage, () => Promise.reject(new Rejected("data muito antiga")), isRetryable).flush();
+    const result = await createOutbox(
+      storage,
+      () => Promise.reject(new Rejected("data muito antiga")),
+      isRetryable,
+    ).flush();
     expect(result.rejected).toHaveLength(1);
     expect(result.remaining).toBe(0);
   });

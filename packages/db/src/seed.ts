@@ -89,7 +89,8 @@ class Random {
   sample<T>(items: readonly T[], count: number): T[] {
     const copy = [...items];
     const out: T[] = [];
-    while (out.length < count && copy.length) out.push(copy.splice(Math.floor(this.next() * copy.length), 1)[0] as T);
+    while (out.length < count && copy.length)
+      out.push(copy.splice(Math.floor(this.next() * copy.length), 1)[0] as T);
     return out;
   }
   /** Ruído aproximadamente normal (soma de uniformes). */
@@ -101,14 +102,59 @@ class Random {
 // ------------------------------------------------------------------ dados fictícios
 
 const FIRST_NAMES = [
-  "Ana", "Beatriz", "Lucas", "Gabriel", "Maria Clara", "João Pedro", "Júlia", "Pedro", "Larissa", "Rafael",
-  "Letícia", "Matheus", "Isabela", "Gustavo", "Camila", "Felipe", "Mariana", "Thiago", "Lívia", "Vinícius",
-  "Sofia", "Arthur", "Luana", "Davi", "Helena", "Enzo", "Yasmin", "Caio", "Lara", "Bruno",
+  "Ana",
+  "Beatriz",
+  "Lucas",
+  "Gabriel",
+  "Maria Clara",
+  "João Pedro",
+  "Júlia",
+  "Pedro",
+  "Larissa",
+  "Rafael",
+  "Letícia",
+  "Matheus",
+  "Isabela",
+  "Gustavo",
+  "Camila",
+  "Felipe",
+  "Mariana",
+  "Thiago",
+  "Lívia",
+  "Vinícius",
+  "Sofia",
+  "Arthur",
+  "Luana",
+  "Davi",
+  "Helena",
+  "Enzo",
+  "Yasmin",
+  "Caio",
+  "Lara",
+  "Bruno",
 ] as const;
 
 const LAST_NAMES = [
-  "Silva", "Souza", "Oliveira", "Medeiros", "Dantas", "Fernandes", "Cavalcanti", "Bezerra", "Araújo", "Costa",
-  "Pereira", "Lima", "Macedo", "Nóbrega", "Fonseca", "Gurgel", "Maia", "Rocha", "Freitas", "Queiroz",
+  "Silva",
+  "Souza",
+  "Oliveira",
+  "Medeiros",
+  "Dantas",
+  "Fernandes",
+  "Cavalcanti",
+  "Bezerra",
+  "Araújo",
+  "Costa",
+  "Pereira",
+  "Lima",
+  "Macedo",
+  "Nóbrega",
+  "Fonseca",
+  "Gurgel",
+  "Maia",
+  "Rocha",
+  "Freitas",
+  "Queiroz",
 ] as const;
 
 const COURSES = [
@@ -130,11 +176,23 @@ const MENTORS = [
 ] as const;
 
 const MOOD_NOTES: Record<number, readonly string[]> = {
-  1: ["Não consegui me concentrar hoje.", "Dia muito pesado, quase não estudei.", "Ansiedade alta com o simulado."],
+  1: [
+    "Não consegui me concentrar hoje.",
+    "Dia muito pesado, quase não estudei.",
+    "Ansiedade alta com o simulado.",
+  ],
   2: ["Cansado, rendi pouco.", "Travei em Química de novo.", "Dormi mal e senti no estudo."],
   3: ["Dia normal.", "Consegui cumprir metade do plano.", "Estudei, mas com muita distração."],
-  4: ["Bom dia de estudo!", "Fiz todas as questões que planejei.", "Revisão de Biologia rendeu muito."],
-  5: ["Melhor dia da semana!", "Acertei quase tudo na lista de Matemática.", "Redação fluiu muito bem hoje."],
+  4: [
+    "Bom dia de estudo!",
+    "Fiz todas as questões que planejei.",
+    "Revisão de Biologia rendeu muito.",
+  ],
+  5: [
+    "Melhor dia da semana!",
+    "Acertei quase tudo na lista de Matemática.",
+    "Redação fluiu muito bem hoje.",
+  ],
 };
 
 const MEETING_OPENERS = [
@@ -164,7 +222,7 @@ interface StudentSeed {
 
 function uuidFrom(rng: Random): string {
   const hex = Array.from({ length: 32 }, () => rng.int(0, 15).toString(16)).join("");
-  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-4${hex.slice(13, 16)}-${((rng.int(0, 3) + 8).toString(16))}${hex.slice(17, 20)}-${hex.slice(20, 32)}`;
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-4${hex.slice(13, 16)}-${(rng.int(0, 3) + 8).toString(16)}${hex.slice(17, 20)}-${hex.slice(20, 32)}`;
 }
 
 function slug(name: string): string {
@@ -176,7 +234,11 @@ function slug(name: string): string {
     .replace(/(^\.|\.$)/g, "");
 }
 
-async function insertChunked<T>(items: T[], size: number, insert: (chunk: T[]) => Promise<unknown>) {
+async function insertChunked<T>(
+  items: T[],
+  size: number,
+  insert: (chunk: T[]) => Promise<unknown>,
+) {
   for (let i = 0; i < items.length; i += size) await insert(items.slice(i, i + size));
 }
 
@@ -203,19 +265,41 @@ export async function seedDatabase(db: Database, options: SeedOptions): Promise<
   const adminId = "seed-admin";
   const mentorIds = MENTORS.map((_, i) => `seed-mentor-${i + 1}`);
   const userRows: (typeof user.$inferInsert)[] = [
-    { id: adminId, name: DEMO_ACCOUNTS.admin.name, email: DEMO_ACCOUNTS.admin.email, role: "admin", emailVerified: true },
+    {
+      id: adminId,
+      name: DEMO_ACCOUNTS.admin.name,
+      email: DEMO_ACCOUNTS.admin.email,
+      role: "admin",
+      emailVerified: true,
+    },
     ...MENTORS.map((name, i) => ({
       id: mentorIds[i] as string,
       name,
-      email: i === 0 ? DEMO_ACCOUNTS.mentor.email : `${slug(name.replace(/^Dra?\.\s/, ""))}@mentorradar.example`,
+      email:
+        i === 0
+          ? DEMO_ACCOUNTS.mentor.email
+          : `${slug(name.replace(/^Dra?\.\s/, ""))}@mentorradar.example`,
       role: "mentor" as const,
       emailVerified: true,
     })),
   ];
 
   const profilesPerMentor: Profile[] = [
-    "melhorando", "constante", "esfriando", "oscilando", "melhorando", "irregular", "constante", "esfriando",
-    "oscilando", "melhorando", "constante", "irregular", "esfriando", "oscilando", "constante",
+    "melhorando",
+    "constante",
+    "esfriando",
+    "oscilando",
+    "melhorando",
+    "irregular",
+    "constante",
+    "esfriando",
+    "oscilando",
+    "melhorando",
+    "constante",
+    "irregular",
+    "esfriando",
+    "oscilando",
+    "constante",
   ];
   const mentorSizes = [15, 15, 14, 14];
   const usedNames = new Set<string>([DEMO_ACCOUNTS.student.name]);
@@ -231,7 +315,13 @@ export async function seedDatabase(db: Database, options: SeedOptions): Promise<
     }
   };
 
-  const buildStudent = (index: number, mentorIndex: number | null, profile: Profile, name: string, email: string): StudentSeed => {
+  const buildStudent = (
+    index: number,
+    mentorIndex: number | null,
+    profile: Profile,
+    name: string,
+    email: string,
+  ): StudentSeed => {
     const target = rng.pick(COURSES);
     const isNew = mentorIndex === null;
     return {
@@ -242,7 +332,19 @@ export async function seedDatabase(db: Database, options: SeedOptions): Promise<
       mentorIndex,
       profile,
       enrolledDaysAgo: isNew ? rng.int(1, 3) : rng.int(95, 220),
-      weakSubjects: rng.sample(["quimica", "fisica", "matematica", "biologia", "redacao", "historia", "geografia", "portugues"] as Subject[], rng.int(1, 3)),
+      weakSubjects: rng.sample(
+        [
+          "quimica",
+          "fisica",
+          "matematica",
+          "biologia",
+          "redacao",
+          "historia",
+          "geografia",
+          "portugues",
+        ] as Subject[],
+        rng.int(1, 3),
+      ),
       dailyHours: rng.pick([3, 4, 4, 5, 5, 6, 6, 7, 8]),
       targetCourse: target.course,
       targetUniversity: rng.pick(UNIVERSITIES),
@@ -256,11 +358,20 @@ export async function seedDatabase(db: Database, options: SeedOptions): Promise<
     for (let k = 0; k < size; k++) {
       const isDemo = mentorIndex === 0 && k === 0;
       const name = isDemo ? DEMO_ACCOUNTS.student.name : makeName();
-      const email = isDemo ? DEMO_ACCOUNTS.student.email : `${slug(name)}.${index + 1}@aluno.mentorradar.example`;
+      const email = isDemo
+        ? DEMO_ACCOUNTS.student.email
+        : `${slug(name)}.${index + 1}@aluno.mentorradar.example`;
       const profile = profilesPerMentor[k % profilesPerMentor.length] as Profile;
       const s = buildStudent(index, mentorIndex, profile, name, email);
       if (isDemo) {
-        Object.assign(s, { targetCourse: "Medicina", targetUniversity: "UFRN", targetScore: 780, weakSubjects: ["quimica", "fisica"], dailyHours: 6, enrolledDaysAgo: 160 });
+        Object.assign(s, {
+          targetCourse: "Medicina",
+          targetUniversity: "UFRN",
+          targetScore: 780,
+          weakSubjects: ["quimica", "fisica"],
+          dailyHours: 6,
+          enrolledDaysAgo: 160,
+        });
       }
       studentSeeds.push(s);
       index++;
@@ -268,16 +379,38 @@ export async function seedDatabase(db: Database, options: SeedOptions): Promise<
   });
   for (let k = 0; k < 2; k++) {
     const name = makeName();
-    studentSeeds.push(buildStudent(index, null, "constante", name, `${slug(name)}.${index + 1}@aluno.mentorradar.example`));
+    studentSeeds.push(
+      buildStudent(
+        index,
+        null,
+        "constante",
+        name,
+        `${slug(name)}.${index + 1}@aluno.mentorradar.example`,
+      ),
+    );
     index++;
   }
 
-  userRows.push(...studentSeeds.map((s) => ({ id: s.userId, name: s.name, email: s.email, role: "student" as const, emailVerified: true })));
+  userRows.push(
+    ...studentSeeds.map((s) => ({
+      id: s.userId,
+      name: s.name,
+      email: s.email,
+      role: "student" as const,
+      emailVerified: true,
+    })),
+  );
 
   log(`Criando ${userRows.length} usuários...`);
   await db.insert(user).values(userRows);
   await db.insert(account).values(
-    userRows.map((u) => ({ id: `acc-${u.id}`, accountId: u.id, providerId: "credential", userId: u.id, password: passwordHash })),
+    userRows.map((u) => ({
+      id: `acc-${u.id}`,
+      accountId: u.id,
+      providerId: "credential",
+      userId: u.id,
+      password: passwordHash,
+    })),
   );
 
   await db.insert(students).values(
@@ -301,7 +434,8 @@ export async function seedDatabase(db: Database, options: SeedOptions): Promise<
 
   for (const s of studentSeeds) {
     if (s.mentorIndex === null) continue;
-    const silentDays = s.profile === "esfriando" ? rng.int(4, 9) : s.profile === "oscilando" ? rng.int(2, 3) : 0;
+    const silentDays =
+      s.profile === "esfriando" ? rng.int(4, 9) : s.profile === "oscilando" ? rng.int(2, 3) : 0;
     const history = Math.min(90, s.enrolledDaysAgo);
     for (let daysAgo = history - 1; daysAgo >= 0; daysAgo--) {
       const progress = 1 - daysAgo / 90; // 0 → início da janela, 1 → hoje
@@ -354,7 +488,10 @@ export async function seedDatabase(db: Database, options: SeedOptions): Promise<
       const checkinId = uuidFrom(rng);
       mood = Math.min(5, Math.max(1, mood));
       const questionsDone = Math.max(0, Math.round(total / 5 + rng.noise(8)));
-      const questionsCorrect = Math.min(questionsDone, Math.max(0, Math.round(questionsDone * Math.min(0.95, Math.max(0.2, accuracy)))));
+      const questionsCorrect = Math.min(
+        questionsDone,
+        Math.max(0, Math.round(questionsDone * Math.min(0.95, Math.max(0.2, accuracy)))),
+      );
 
       checkinRows.push({
         id: checkinId,
@@ -371,7 +508,13 @@ export async function seedDatabase(db: Database, options: SeedOptions): Promise<
       if (rng.chance(0.25) && !chosen.includes("redacao")) chosen.push("redacao");
       let remaining = total;
       chosen.forEach((subject, i) => {
-        const share = i === chosen.length - 1 ? remaining : Math.max(5, Math.round((remaining / (chosen.length - i)) * rng.float(0.7, 1.3) / 5) * 5);
+        const share =
+          i === chosen.length - 1
+            ? remaining
+            : Math.max(
+                5,
+                Math.round(((remaining / (chosen.length - i)) * rng.float(0.7, 1.3)) / 5) * 5,
+              );
         const portion = Math.min(remaining, share);
         if (portion >= 5) subjectRows.push({ checkinId, subject, minutes: portion });
         remaining -= portion;
@@ -420,9 +563,17 @@ export async function seedDatabase(db: Database, options: SeedOptions): Promise<
             value += rng.noise(45);
             break;
         }
-        scores[area] = area === "redacao" ? Math.round(Math.min(1000, Math.max(360, value)) / 20) * 20 : Math.round(Math.min(950, Math.max(350, value)));
+        scores[area] =
+          area === "redacao"
+            ? Math.round(Math.min(1000, Math.max(360, value)) / 20) * 20
+            : Math.round(Math.min(950, Math.max(350, value)));
       }
-      examRows.push({ studentId: s.id, date: addDays(today, -daysAgo), name: `Simulado ENEM ${n + 1}`, ...scores });
+      examRows.push({
+        studentId: s.id,
+        date: addDays(today, -daysAgo),
+        name: `Simulado ENEM ${n + 1}`,
+        ...scores,
+      });
     });
   }
   log(`Inserindo ${examRows.length} simulados...`);
@@ -434,9 +585,18 @@ export async function seedDatabase(db: Database, options: SeedOptions): Promise<
   for (const s of studentSeeds) {
     if (s.mentorIndex === null) continue;
     const mentorId = mentorIds[s.mentorIndex] as string;
-    const lastGap = s.profile === "esfriando" ? rng.int(16, 30) : s.profile === "oscilando" ? rng.int(13, 19) : rng.int(1, 9);
+    const lastGap =
+      s.profile === "esfriando"
+        ? rng.int(16, 30)
+        : s.profile === "oscilando"
+          ? rng.int(13, 19)
+          : rng.int(1, 9);
     const firstName = s.name.split(" ")[0];
-    for (let daysAgo = lastGap; daysAgo < Math.min(90, s.enrolledDaysAgo); daysAgo += rng.int(7, 10)) {
+    for (
+      let daysAgo = lastGap;
+      daysAgo < Math.min(90, s.enrolledDaysAgo);
+      daysAgo += rng.int(7, 10)
+    ) {
       const weak = rng.pick(s.weakSubjects.length ? s.weakSubjects : (["matematica"] as Subject[]));
       const meetingId = uuidFrom(rng);
       const date = addDays(today, -daysAgo);
@@ -478,12 +638,22 @@ export async function seedDatabase(db: Database, options: SeedOptions): Promise<
   const currentWeek = startOfWeek(today);
   const planRows: (typeof weeklyPlans.$inferInsert)[] = [];
   const itemRows: (typeof planItems.$inferInsert)[] = [];
-  const completionByProfile: Record<Profile, number> = { constante: 0.85, melhorando: 0.9, esfriando: 0.2, oscilando: 0.45, irregular: 0.5 };
+  const completionByProfile: Record<Profile, number> = {
+    constante: 0.85,
+    melhorando: 0.9,
+    esfriando: 0.2,
+    oscilando: 0.45,
+    irregular: 0.5,
+  };
 
   const latestScores = (studentId: string) => {
-    const exams = examRows.filter((e) => e.studentId === studentId).sort((a, b) => a.date.localeCompare(b.date));
+    const exams = examRows
+      .filter((e) => e.studentId === studentId)
+      .sort((a, b) => a.date.localeCompare(b.date));
     const last = exams.at(-1);
-    return last ? (Object.fromEntries(AREAS.map((a) => [a, last[a] as number])) as Record<Area, number>) : null;
+    return last
+      ? (Object.fromEntries(AREAS.map((a) => [a, last[a] as number])) as Record<Area, number>)
+      : null;
   };
 
   studentSeeds.forEach((s, i) => {
@@ -515,7 +685,12 @@ export async function seedDatabase(db: Database, options: SeedOptions): Promise<
         approvedAt: week.status === "approved" ? now : null,
       });
       draft.items.forEach((item, position) => {
-        const done = item.date < today ? rng.chance(completionByProfile[s.profile]) : item.date === today ? rng.chance(0.3) : false;
+        const done =
+          item.date < today
+            ? rng.chance(completionByProfile[s.profile])
+            : item.date === today
+              ? rng.chance(0.3)
+              : false;
         itemRows.push({ planId, ...item, position, done, doneAt: done ? now : null });
       });
     }

@@ -29,13 +29,22 @@ export default function TodayScreen() {
       <ScrollView
         contentContainerClassName="gap-4 px-4 pb-10 pt-2"
         keyboardShouldPersistTaps="handled"
-        refreshControl={<RefreshControl refreshing={evolution.isFetching && !evolution.isPending} onRefresh={onRefresh} />}
+        refreshControl={
+          <RefreshControl
+            refreshing={evolution.isFetching && !evolution.isPending}
+            onRefresh={onRefresh}
+          />
+        }
       >
-        <Title subtitle={me.data?.student?.mentor ? `Mentor: ${me.data.student.mentor.name}` : undefined}>
+        <Title
+          subtitle={me.data?.student?.mentor ? `Mentor: ${me.data.student.mentor.name}` : undefined}
+        >
           {firstName ? `Olá, ${firstName}!` : "Olá!"}
         </Title>
 
-        {pending > 0 ? <Banner tone="warning">{`${pending} check-in(s) salvo(s) no aparelho, aguardando internet.`}</Banner> : null}
+        {pending > 0 ? (
+          <Banner tone="warning">{`${pending} check-in(s) salvo(s) no aparelho, aguardando internet.`}</Banner>
+        ) : null}
 
         {evolution.data ? (
           <View className="flex-row flex-wrap gap-3">
@@ -43,7 +52,11 @@ export default function TodayScreen() {
             <Stat
               label="Último simulado"
               value={evolution.data.latestAverage ? String(evolution.data.latestAverage) : "—"}
-              hint={evolution.data.gapToTarget && evolution.data.gapToTarget > 0 ? `faltam ${evolution.data.gapToTarget}` : undefined}
+              hint={
+                evolution.data.gapToTarget && evolution.data.gapToTarget > 0
+                  ? `faltam ${evolution.data.gapToTarget}`
+                  : undefined
+              }
             />
           </View>
         ) : null}
@@ -51,10 +64,15 @@ export default function TodayScreen() {
         {loading ? (
           <Loading />
         ) : me.isError ? (
-          <ErrorState message="Não foi possível carregar seus dados." onRetry={() => me.refetch()} />
+          <ErrorState
+            message="Não foi possível carregar seus dados."
+            onRetry={() => me.refetch()}
+          />
         ) : (
           <>
-            <Text className="text-lg font-semibold text-foreground">{todays ? "Check-in de hoje (editar)" : "Check-in de hoje"}</Text>
+            <Text className="text-lg font-semibold text-foreground">
+              {todays ? "Check-in de hoje (editar)" : "Check-in de hoje"}
+            </Text>
             <CheckinForm
               key={todays?.id ?? "new"}
               date={today}

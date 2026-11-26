@@ -10,6 +10,9 @@ export const GET = apiRoute(({ req, ctx }) => {
 
 /** Idempotente por data: o app mobile pode reenviar check-ins feitos offline. */
 export const POST = apiRoute(
-  async ({ req, ctx }) => NextResponse.json(await upsertCheckin(ctx, await parseJson(req, checkinInput)), { status: 201 }),
+  async ({ req, ctx }) =>
+    NextResponse.json(await upsertCheckin(ctx, await parseJson(req, checkinInput)), {
+      status: 201,
+    }),
   { roles: ["student"] },
 );

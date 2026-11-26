@@ -16,7 +16,10 @@ export function requireRole(ctx: ServiceContext, ...roles: Role[]): void {
   if (!roles.includes(ctx.actor.role)) throw new ForbiddenError();
 }
 
-export function canAccessStudent(ctx: ServiceContext, student: Pick<StudentRow, "userId" | "mentorId">): boolean {
+export function canAccessStudent(
+  ctx: ServiceContext,
+  student: Pick<StudentRow, "userId" | "mentorId">,
+): boolean {
   switch (ctx.actor.role) {
     case "admin":
       return true;
@@ -28,10 +31,18 @@ export function canAccessStudent(ctx: ServiceContext, student: Pick<StudentRow, 
 }
 
 /** Carrega um aluno garantindo que o ator pode vê-lo. */
-export async function getAccessibleStudent(ctx: ServiceContext, studentId: string): Promise<StudentRow> {
-  const [student] = await ctx.db.select().from(schema.students).where(eq(schema.students.id, studentId)).limit(1);
+export async function getAccessibleStudent(
+  ctx: ServiceContext,
+  studentId: string,
+): Promise<StudentRow> {
+  const [student] = await ctx.db
+    .select()
+    .from(schema.students)
+    .where(eq(schema.students.id, studentId))
+    .limit(1);
   if (!student) throw new NotFoundError("Aluno não encontrado");
-  if (!canAccessStudent(ctx, student)) throw new ForbiddenError("Este aluno não faz parte da sua carteira");
+  if (!canAccessStudent(ctx, student))
+    throw new ForbiddenError("Este aluno não faz parte da sua carteira");
   return student;
 }
 
@@ -50,7 +61,10 @@ export async function getOwnStudent(ctx: ServiceContext): Promise<StudentRow> {
     .onConflictDoNothing()
     .returning();
   if (created) return created;
-  const [again] = await ctx.db.select().from(schema.students).where(eq(schema.students.userId, ctx.actor.userId));
+  const [again] = await ctx.db
+    .select()
+    .from(schema.students)
+    .where(eq(schema.students.userId, ctx.actor.userId));
   if (!again) throw new NotFoundError("Perfil de aluno não encontrado");
   return again;
 }

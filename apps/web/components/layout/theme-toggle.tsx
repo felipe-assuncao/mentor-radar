@@ -14,7 +14,12 @@ export function ThemeToggle() {
     }
   };
   return (
-    <button type="button" onClick={toggle} className={buttonClasses("ghost", "icon")} aria-label="Alternar tema claro/escuro">
+    <button
+      type="button"
+      onClick={toggle}
+      className={buttonClasses("ghost", "icon")}
+      aria-label="Alternar tema claro/escuro"
+    >
       <Sun className="hidden dark:block" aria-hidden />
       <Moon className="block dark:hidden" aria-hidden />
     </button>

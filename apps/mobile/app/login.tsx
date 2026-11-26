@@ -32,17 +32,24 @@ export default function LoginScreen() {
 
   return (
     <Screen>
-      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} className="gap-6 pt-10">
+      <KeyboardAvoidingView
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        className="gap-6 pt-10"
+      >
         <View className="items-center gap-3">
           <View className="h-16 w-16 items-center justify-center rounded-2xl bg-primary">
             <Text className="text-3xl">📡</Text>
           </View>
           <Text className="text-3xl font-bold text-foreground">Mentor Radar</Text>
-          <Text className="text-center text-base text-muted-foreground">Seu check-in diário, seu plano da semana e sua evolução até a aprovação.</Text>
+          <Text className="text-center text-base text-muted-foreground">
+            Seu check-in diário, seu plano da semana e sua evolução até a aprovação.
+          </Text>
         </View>
 
         <Card>
-          <Text className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Demonstração · dados fictícios</Text>
+          <Text className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+            Demonstração · dados fictícios
+          </Text>
           <Button
             title="Entrar como Aluno (demo)"
             icon={<GraduationCap size={18} color="white" />}
@@ -53,7 +60,9 @@ export default function LoginScreen() {
         </Card>
 
         <Card>
-          <Text className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Com sua conta</Text>
+          <Text className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+            Com sua conta
+          </Text>
           <TextInput
             accessibilityLabel="E-mail"
             autoCapitalize="none"
@@ -73,7 +82,13 @@ export default function LoginScreen() {
             onChangeText={setPassword}
             className="h-12 rounded-xl border border-border bg-background px-3 text-base text-foreground"
           />
-          <Button title="Entrar" variant="outline" onPress={() => signIn("form")} loading={loading === "form"} disabled={loading !== null || !email || password.length < 8} />
+          <Button
+            title="Entrar"
+            variant="outline"
+            onPress={() => signIn("form")}
+            loading={loading === "form"}
+            disabled={loading !== null || !email || password.length < 8}
+          />
         </Card>
 
         {error ? <Banner tone="danger">{error}</Banner> : null}

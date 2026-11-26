@@ -1,5 +1,12 @@
 import { formatMinutes } from "@mentor-radar/core";
-import { checkinInput, MOOD_LABELS, SUBJECTS, SUBJECT_LABELS, type CheckinInput, type Subject } from "@mentor-radar/shared";
+import {
+  checkinInput,
+  MOOD_LABELS,
+  SUBJECTS,
+  SUBJECT_LABELS,
+  type CheckinInput,
+  type Subject,
+} from "@mentor-radar/shared";
 import { useMemo, useState } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
 import { Banner, Button, Card, SectionTitle } from "./ui";
@@ -26,7 +33,10 @@ export function CheckinForm({ date, weakSubjects, initial, onSubmit }: Props) {
   const [status, setStatus] = useState<"idle" | "saving" | "sent" | "queued">("idle");
   const [error, setError] = useState<string | null>(null);
 
-  const ordered = useMemo(() => [...weakSubjects, ...SUBJECTS.filter((s) => !weakSubjects.includes(s))], [weakSubjects]);
+  const ordered = useMemo(
+    () => [...weakSubjects, ...SUBJECTS.filter((s) => !weakSubjects.includes(s))],
+    [weakSubjects],
+  );
   const total = [...subjects.values()].reduce((a, b) => a + b, 0);
 
   const toggle = (subject: Subject) =>
@@ -77,7 +87,9 @@ export function CheckinForm({ date, weakSubjects, initial, onSubmit }: Props) {
     return (
       <Card className="items-center py-8">
         <Text className="text-4xl">{status === "sent" ? "✅" : "📶"}</Text>
-        <Text className="text-lg font-semibold text-foreground">{status === "sent" ? "Check-in registrado!" : "Salvo no aparelho"}</Text>
+        <Text className="text-lg font-semibold text-foreground">
+          {status === "sent" ? "Check-in registrado!" : "Salvo no aparelho"}
+        </Text>
         <Text className="text-center text-sm text-muted-foreground">
           {status === "sent"
             ? `${formatMinutes(total)} de estudo. Seu mentor já consegue ver.`
@@ -102,7 +114,10 @@ export function CheckinForm({ date, weakSubjects, initial, onSubmit }: Props) {
             const minutes = subjects.get(subject);
             const selected = minutes !== undefined;
             return (
-              <View key={subject} className={`rounded-xl border ${selected ? "border-primary bg-accent" : "border-border"}`}>
+              <View
+                key={subject}
+                className={`rounded-xl border ${selected ? "border-primary bg-accent" : "border-border"}`}
+              >
                 <Pressable
                   accessibilityRole="checkbox"
                   accessibilityState={{ checked: selected }}
@@ -110,18 +125,30 @@ export function CheckinForm({ date, weakSubjects, initial, onSubmit }: Props) {
                   onPress={() => toggle(subject)}
                   className="px-3 py-2"
                 >
-                  <Text className={`text-sm ${selected ? "font-semibold text-accent-foreground" : "text-foreground"}`}>
+                  <Text
+                    className={`text-sm ${selected ? "font-semibold text-accent-foreground" : "text-foreground"}`}
+                  >
                     {SUBJECT_LABELS[subject]}
                     {weakSubjects.includes(subject) ? " •" : ""}
                   </Text>
                 </Pressable>
                 {selected ? (
                   <View className="flex-row items-center justify-between gap-1 px-2 pb-2">
-                    <Pressable accessibilityLabel={`Menos 15 minutos de ${SUBJECT_LABELS[subject]}`} onPress={() => adjust(subject, -15)} className="h-8 w-8 items-center justify-center rounded-lg bg-card">
+                    <Pressable
+                      accessibilityLabel={`Menos 15 minutos de ${SUBJECT_LABELS[subject]}`}
+                      onPress={() => adjust(subject, -15)}
+                      className="h-8 w-8 items-center justify-center rounded-lg bg-card"
+                    >
                       <Text className="text-lg text-foreground">−</Text>
                     </Pressable>
-                    <Text className="text-sm text-accent-foreground">{formatMinutes(minutes ?? 0)}</Text>
-                    <Pressable accessibilityLabel={`Mais 15 minutos de ${SUBJECT_LABELS[subject]}`} onPress={() => adjust(subject, 15)} className="h-8 w-8 items-center justify-center rounded-lg bg-card">
+                    <Text className="text-sm text-accent-foreground">
+                      {formatMinutes(minutes ?? 0)}
+                    </Text>
+                    <Pressable
+                      accessibilityLabel={`Mais 15 minutos de ${SUBJECT_LABELS[subject]}`}
+                      onPress={() => adjust(subject, 15)}
+                      className="h-8 w-8 items-center justify-center rounded-lg bg-card"
+                    >
                       <Text className="text-lg text-foreground">+</Text>
                     </Pressable>
                   </View>
@@ -189,7 +216,12 @@ export function CheckinForm({ date, weakSubjects, initial, onSubmit }: Props) {
       </Card>
 
       {error ? <Banner tone="danger">{error}</Banner> : null}
-      <Button title="Salvar check-in" onPress={submit} loading={status === "saving"} testID="submit-checkin" />
+      <Button
+        title="Salvar check-in"
+        onPress={submit}
+        loading={status === "saving"}
+        testID="submit-checkin"
+      />
     </View>
   );
 }

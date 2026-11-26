@@ -19,7 +19,8 @@ export async function runAction<T>(
   try {
     const actor = await getActor();
     if (!actor) return { ok: false, error: "Sua sessão expirou. Entre novamente." };
-    if (roles.length && !roles.includes(actor.role)) return { ok: false, error: "Você não tem acesso a esta ação." };
+    if (roles.length && !roles.includes(actor.role))
+      return { ok: false, error: "Você não tem acesso a esta ação." };
     const data = await fn(contextFor(actor));
     return { ok: true, data, message: successMessage };
   } catch (error) {

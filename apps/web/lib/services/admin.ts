@@ -1,6 +1,12 @@
 import { addDays, daysBetween } from "@mentor-radar/core";
 import { schema } from "@mentor-radar/db";
-import { AREAS, type AdminOverview, type Area, type MentorLoadRow, type RiskLevel } from "@mentor-radar/shared";
+import {
+  AREAS,
+  type AdminOverview,
+  type Area,
+  type MentorLoadRow,
+  type RiskLevel,
+} from "@mentor-radar/shared";
 import { and, count, eq, gte } from "drizzle-orm";
 import { NotFoundError, ValidationError } from "../errors";
 import { requireRole } from "./access";
@@ -55,7 +61,10 @@ export async function getAdminOverview(ctx: ServiceContext): Promise<AdminOvervi
     }
     for (const exam of history.exams) {
       const month = exam.date.slice(0, 7);
-      const bucket = monthly.get(month) ?? { sums: { linguagens: 0, humanas: 0, natureza: 0, matematica: 0, redacao: 0 }, n: 0 };
+      const bucket = monthly.get(month) ?? {
+        sums: { linguagens: 0, humanas: 0, natureza: 0, matematica: 0, redacao: 0 },
+        n: 0,
+      };
       for (const area of AREAS) bucket.sums[area] += exam.scores[area];
       bucket.n += 1;
       monthly.set(month, bucket);
@@ -69,7 +78,9 @@ export async function getAdminOverview(ctx: ServiceContext): Promise<AdminOvervi
       name: m.name,
       students: entry.scores.length,
       highRisk: entry.high,
-      averageRisk: entry.scores.length ? Math.round(entry.scores.reduce((a, b) => a + b, 0) / entry.scores.length) : 0,
+      averageRisk: entry.scores.length
+        ? Math.round(entry.scores.reduce((a, b) => a + b, 0) / entry.scores.length)
+        : 0,
       meetingsLast30: meetingCounts.find((c) => c.mentorId === m.id)?.total ?? 0,
     };
   });
@@ -86,7 +97,10 @@ export async function getAdminOverview(ctx: ServiceContext): Promise<AdminOvervi
       .slice(-6)
       .map(([month, { sums, n }]) => ({
         month,
-        ...(Object.fromEntries(AREAS.map((a) => [a, Math.round(sums[a] / n)])) as Record<Area, number>),
+        ...(Object.fromEntries(AREAS.map((a) => [a, Math.round(sums[a] / n)])) as Record<
+          Area,
+          number
+        >),
       })),
     withoutMeeting14: withoutMeeting14.sort((a, b) => (b.daysSince ?? 999) - (a.daysSince ?? 999)),
   };
@@ -104,7 +118,11 @@ export async function listAllStudentsForAssignment(ctx: ServiceContext) {
       enrolledAt: student.enrolledAt,
       risk: riskFor(student, history, ctx.today),
     }))
-    .sort((a, b) => Number(a.mentorId !== null) - Number(b.mentorId !== null) || a.name.localeCompare(b.name, "pt-BR"));
+    .sort(
+      (a, b) =>
+        Number(a.mentorId !== null) - Number(b.mentorId !== null) ||
+        a.name.localeCompare(b.name, "pt-BR"),
+    );
 }
 
 export async function reassignStudent(ctx: ServiceContext, studentId: string, mentorId: string) {
@@ -114,7 +132,10 @@ export async function reassignStudent(ctx: ServiceContext, studentId: string, me
     .from(user)
     .where(and(eq(user.id, mentorId), eq(user.role, "mentor")))
     .limit(1);
-  if (!mentor) throw new ValidationError("Mentor inválido", [{ path: "mentorId", message: "Escolha um mentor" }]);
+  if (!mentor)
+    throw new ValidationError("Mentor inválido", [
+      { path: "mentorId", message: "Escolha um mentor" },
+    ]);
   const [updated] = await ctx.db
     .update(students)
     .set({ mentorId })

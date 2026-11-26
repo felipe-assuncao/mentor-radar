@@ -29,26 +29,44 @@ export interface StudentAIContext {
   hash: string;
 }
 
-const AREA_SHORT = { linguagens: "LC", humanas: "CH", natureza: "CN", matematica: "MT", redacao: "RED" } as const;
+const AREA_SHORT = {
+  linguagens: "LC",
+  humanas: "CH",
+  natureza: "CN",
+  matematica: "MT",
+  redacao: "RED",
+} as const;
 
-export async function buildStudentContext(ctx: ServiceContext, studentId: string): Promise<StudentAIContext> {
+export async function buildStudentContext(
+  ctx: ServiceContext,
+  studentId: string,
+): Promise<StudentAIContext> {
   const student = await resolveStudent(ctx, studentId);
-  const [owner] = await ctx.db.select({ name: schema.user.name }).from(schema.user).where(eq(schema.user.id, student.userId));
+  const [owner] = await ctx.db
+    .select({ name: schema.user.name })
+    .from(schema.user)
+    .where(eq(schema.user.id, student.userId));
   const name = owner?.name ?? "Aluno";
-  const history = (await loadHistories(ctx.db, [student.id], ctx.today)).get(student.id) as StudentHistory;
+  const history = (await loadHistories(ctx.db, [student.id], ctx.today)).get(
+    student.id,
+  ) as StudentHistory;
   const meetings = await listMeetings(ctx, student.id, 3);
   const risk = riskFor(student, history, ctx.today);
   const planCompletion = planCompletionToDate(history.currentPlanItems, ctx.today);
 
   const lines: string[] = [];
-  const weak = (student.weakSubjects as Subject[]).map((s) => SUBJECT_LABELS[s]).join(", ") || "não informadas";
+  const weak =
+    (student.weakSubjects as Subject[]).map((s) => SUBJECT_LABELS[s]).join(", ") ||
+    "não informadas";
   lines.push(
     `ALUNO: ${name} — objetivo: ${student.targetCourse ?? "não informado"} (${student.targetUniversity ?? "—"}), nota alvo ${student.targetScore ?? "—"}`,
     `Na plataforma há ${daysBetween(student.enrolledAt, ctx.today)} dias. Horas disponíveis por dia: ${student.dailyHours ?? "—"}. Matérias com dificuldade: ${weak}.`,
     `HOJE: ${ctx.today}`,
     "",
     `RISCO (calculado por regras determinísticas — use como está): ${risk.score}/100 (${RISK_LEVEL_LABELS[risk.level]})`,
-    ...(risk.reasons.length ? risk.reasons.map((r) => `- ${r.message} (+${r.points})`) : ["- Nenhum sinal de risco"]),
+    ...(risk.reasons.length
+      ? risk.reasons.map((r) => `- ${r.message} (+${r.points})`)
+      : ["- Nenhum sinal de risco"]),
     "",
     "CHECK-INS DOS ÚLTIMOS 14 DIAS:",
   );
@@ -57,7 +75,9 @@ export async function buildStudentContext(ctx: ServiceContext, studentId: string
   const recent = history.checkins.filter((c) => c.date >= from);
   if (!recent.length) lines.push("- Nenhum check-in no período");
   for (const c of recent) {
-    const accuracy = c.questionsDone ? ` (${Math.round((c.questionsCorrect / c.questionsDone) * 100)}% de acerto)` : "";
+    const accuracy = c.questionsDone
+      ? ` (${Math.round((c.questionsCorrect / c.questionsDone) * 100)}% de acerto)`
+      : "";
     const subjects = c.subjects.map((s) => SUBJECT_LABELS[s.subject]).join(", ");
     lines.push(
       `- ${c.date}: ${formatMinutes(c.totalMinutes)} [${subjects}], ${c.questionsDone} questões${accuracy}, humor ${c.mood} (${MOOD_LABELS[c.mood]})${c.note ? ` — "${c.note}"` : ""}`,
@@ -68,7 +88,9 @@ export async function buildStudentContext(ctx: ServiceContext, studentId: string
   const exams = history.exams.slice(-4);
   if (!exams.length) lines.push("- Nenhum simulado registrado");
   for (const e of exams) {
-    const parts = (Object.keys(AREA_SHORT) as (keyof typeof AREA_SHORT)[]).map((a) => `${AREA_SHORT[a]} ${e.scores[a]}`);
+    const parts = (Object.keys(AREA_SHORT) as (keyof typeof AREA_SHORT)[]).map(
+      (a) => `${AREA_SHORT[a]} ${e.scores[a]}`,
+    );
     lines.push(`- ${e.date} ${e.name}: ${parts.join(" | ")} | média ${e.average}`);
   }
 
@@ -88,7 +110,12 @@ export async function buildStudentContext(ctx: ServiceContext, studentId: string
     const open = m.tasks.filter((t) => !t.done);
     if (open.length) lines.push(`  Tarefas em aberto: ${open.map((t) => t.title).join("; ")}`);
   }
-  lines.push("", `Legenda das áreas: ${Object.entries(AREA_SHORT).map(([a, s]) => `${s}=${AREA_LABELS[a as keyof typeof AREA_LABELS]}`).join(", ")}`);
+  lines.push(
+    "",
+    `Legenda das áreas: ${Object.entries(AREA_SHORT)
+      .map(([a, s]) => `${s}=${AREA_LABELS[a as keyof typeof AREA_LABELS]}`)
+      .join(", ")}`,
+  );
 
   const text = lines.join("\n");
   return {

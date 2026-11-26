@@ -1,7 +1,13 @@
 "use client";
 
 import { formatMinutes } from "@mentor-radar/core";
-import { MOOD_LABELS, SUBJECTS, SUBJECT_LABELS, type CheckinDTO, type Subject } from "@mentor-radar/shared";
+import {
+  MOOD_LABELS,
+  SUBJECTS,
+  SUBJECT_LABELS,
+  type CheckinDTO,
+  type Subject,
+} from "@mentor-radar/shared";
 import { Angry, CircleCheck, Frown, Laugh, Meh, Minus, Plus, Smile } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState, useTransition } from "react";
@@ -90,7 +96,8 @@ export function CheckinForm({ dates, existing, weakSubjects }: Props) {
         <div className="space-y-1">
           <p className="text-lg font-semibold">Check-in registrado!</p>
           <p className="text-sm text-muted-foreground">
-            {formatMinutes(total)} de estudo e {form.questionsDone} questões. Seu mentor já consegue ver.
+            {formatMinutes(total)} de estudo e {form.questionsDone} questões. Seu mentor já consegue
+            ver.
           </p>
         </div>
         <div className="flex flex-wrap justify-center gap-2">
@@ -119,12 +126,17 @@ export function CheckinForm({ dates, existing, weakSubjects }: Props) {
             <Select id="date" value={date} onChange={(e) => changeDate(e.target.value)}>
               {dates.map((d, i) => (
                 <option key={d} value={d}>
-                  {i === 0 ? "Hoje" : i === 1 ? "Ontem" : formatWeekday(d)} {existing[d] ? "· registrado" : ""}
+                  {i === 0 ? "Hoje" : i === 1 ? "Ontem" : formatWeekday(d)}{" "}
+                  {existing[d] ? "· registrado" : ""}
                 </option>
               ))}
             </Select>
           </Field>
-          {isEdit && <p className="text-sm text-muted-foreground">Você já registrou este dia — salvar vai atualizar.</p>}
+          {isEdit && (
+            <p className="text-sm text-muted-foreground">
+              Você já registrou este dia — salvar vai atualizar.
+            </p>
+          )}
         </div>
       </Card>
 
@@ -156,7 +168,10 @@ export function CheckinForm({ dates, existing, weakSubjects }: Props) {
                 >
                   <span>{SUBJECT_LABELS[subject]}</span>
                   {weakSubjects.includes(subject) && (
-                    <span className="text-[10px] font-normal text-muted-foreground" title="Matéria marcada como ponto fraco">
+                    <span
+                      className="text-[10px] font-normal text-muted-foreground"
+                      title="Matéria marcada como ponto fraco"
+                    >
                       foco
                     </span>
                   )}
@@ -201,7 +216,11 @@ export function CheckinForm({ dates, existing, weakSubjects }: Props) {
             onChange={(e) => setForm((f) => ({ ...f, questionsDone: Number(e.target.value) }))}
           />
         </Field>
-        <Field label="Questões certas" htmlFor="questionsCorrect" error={fieldErrors.questionsCorrect}>
+        <Field
+          label="Questões certas"
+          htmlFor="questionsCorrect"
+          error={fieldErrors.questionsCorrect}
+        >
           <Input
             id="questionsCorrect"
             type="number"
@@ -231,7 +250,9 @@ export function CheckinForm({ dates, existing, weakSubjects }: Props) {
                   onClick={() => setForm((f) => ({ ...f, mood: value }))}
                   className={cn(
                     "flex flex-col items-center gap-1.5 rounded-lg border py-3 text-xs font-medium transition-colors",
-                    active ? "border-primary bg-accent text-accent-foreground" : "text-muted-foreground hover:bg-muted",
+                    active
+                      ? "border-primary bg-accent text-accent-foreground"
+                      : "text-muted-foreground hover:bg-muted",
                   )}
                 >
                   <Icon className="size-6" aria-hidden />

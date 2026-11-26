@@ -37,7 +37,11 @@ async function toPlanDTO(ctx: ServiceContext, plan: PlanRow): Promise<WeeklyPlan
 }
 
 /** Plano de uma semana. Alunos só enxergam planos aprovados pelo mentor. */
-export async function getPlan(ctx: ServiceContext, studentId?: string, weekStart?: string): Promise<WeeklyPlanDTO | null> {
+export async function getPlan(
+  ctx: ServiceContext,
+  studentId?: string,
+  weekStart?: string,
+): Promise<WeeklyPlanDTO | null> {
   const student = await resolveStudent(ctx, studentId);
   const week = weekStart ? startOfWeek(weekStart) : startOfWeek(ctx.today);
   const [plan] = await ctx.db
@@ -58,7 +62,10 @@ export async function getMentorPlans(ctx: ServiceContext, studentId: string) {
   return { current, next };
 }
 
-async function loadPlanForActor(ctx: ServiceContext, planId: string): Promise<{ plan: PlanRow; student: StudentRow }> {
+async function loadPlanForActor(
+  ctx: ServiceContext,
+  planId: string,
+): Promise<{ plan: PlanRow; student: StudentRow }> {
   const [row] = await ctx.db
     .select({ plan: weeklyPlans, student: students })
     .from(weeklyPlans)
@@ -79,7 +86,8 @@ export async function togglePlanItem(ctx: ServiceContext, itemId: string, done: 
     .limit(1);
   if (!item) throw new NotFoundError("Tarefa não encontrada");
   const { plan } = await loadPlanForActor(ctx, item.planId);
-  if (plan.status !== "approved") throw new ForbiddenError("Este plano ainda não foi aprovado pelo mentor");
+  if (plan.status !== "approved")
+    throw new ForbiddenError("Este plano ainda não foi aprovado pelo mentor");
   await ctx.db
     .update(planItems)
     .set({ done, doneAt: done ? new Date() : null })
@@ -88,7 +96,11 @@ export async function togglePlanItem(ctx: ServiceContext, itemId: string, done: 
 }
 
 /** Dados que alimentam o gerador de plano (IA ou regras). */
-export async function getPlanningInput(ctx: ServiceContext, student: StudentRow, weekStart: string): Promise<RulePlanInput> {
+export async function getPlanningInput(
+  ctx: ServiceContext,
+  student: StudentRow,
+  weekStart: string,
+): Promise<RulePlanInput> {
   const [latest] = await ctx.db
     .select()
     .from(mockExams)
@@ -114,7 +126,10 @@ function validateItemsInWeek(items: PlanItemDraft[], weekStart: string) {
   }
 }
 
-export type PlanGenerator = (input: RulePlanInput, student: StudentRow) => Promise<{ draft: WeeklyPlanDraft; source: "ai" | "demo" }>;
+export type PlanGenerator = (
+  input: RulePlanInput,
+  student: StudentRow,
+) => Promise<{ draft: WeeklyPlanDraft; source: "ai" | "demo" }>;
 
 /** Gera (ou regera) o rascunho do plano de uma semana para o mentor revisar. */
 export async function generatePlanDraft(
@@ -131,9 +146,13 @@ export async function generatePlanDraft(
     .from(weeklyPlans)
     .where(and(eq(weeklyPlans.studentId, student.id), eq(weeklyPlans.weekStart, weekStart)))
     .limit(1);
-  if (existing?.status === "approved") throw new ConflictError("O plano desta semana já foi aprovado");
+  if (existing?.status === "approved")
+    throw new ConflictError("O plano desta semana já foi aprovado");
 
-  const { draft, source } = await generator(await getPlanningInput(ctx, student, weekStart), student);
+  const { draft, source } = await generator(
+    await getPlanningInput(ctx, student, weekStart),
+    student,
+  );
   validateItemsInWeek(draft.items, weekStart);
 
   const planId = await ctx.db.transaction(async (tx) => {
@@ -145,11 +164,19 @@ export async function generatePlanDraft(
           .returning({ id: weeklyPlans.id })
       : await tx
           .insert(weeklyPlans)
-          .values({ studentId: student.id, weekStart, status: "draft", generatedBy: source, rationale: draft.rationale })
+          .values({
+            studentId: student.id,
+            weekStart,
+            status: "draft",
+            generatedBy: source,
+            rationale: draft.rationale,
+          })
           .returning({ id: weeklyPlans.id });
     if (!plan) throw new Error("falha ao salvar plano");
     await tx.delete(planItems).where(eq(planItems.planId, plan.id));
-    await tx.insert(planItems).values(draft.items.map((item, position) => ({ planId: plan.id, ...item, position })));
+    await tx
+      .insert(planItems)
+      .values(draft.items.map((item, position) => ({ planId: plan.id, ...item, position })));
     return plan.id;
   });
 
@@ -159,23 +186,38 @@ export async function generatePlanDraft(
 }
 
 /** Mentor ajusta as tarefas do rascunho antes de aprovar. */
-export async function updatePlanItems(ctx: ServiceContext, planId: string, items: PlanItemDraft[]): Promise<WeeklyPlanDTO> {
+export async function updatePlanItems(
+  ctx: ServiceContext,
+  planId: string,
+  items: PlanItemDraft[],
+): Promise<WeeklyPlanDTO> {
   requireRole(ctx, "mentor", "admin");
   const { plan } = await loadPlanForActor(ctx, planId);
-  if (plan.status === "approved") throw new ConflictError("Planos aprovados não podem mais ser editados");
+  if (plan.status === "approved")
+    throw new ConflictError("Planos aprovados não podem mais ser editados");
   validateItemsInWeek(items, plan.weekStart);
   await ctx.db.transaction(async (tx) => {
     await tx.delete(planItems).where(eq(planItems.planId, plan.id));
-    await tx.insert(planItems).values(items.map((item, position) => ({ planId: plan.id, ...item, position })));
-    await tx.update(weeklyPlans).set({ generatedBy: "mentor", updatedAt: new Date() }).where(eq(weeklyPlans.id, plan.id));
+    await tx
+      .insert(planItems)
+      .values(items.map((item, position) => ({ planId: plan.id, ...item, position })));
+    await tx
+      .update(weeklyPlans)
+      .set({ generatedBy: "mentor", updatedAt: new Date() })
+      .where(eq(weeklyPlans.id, plan.id));
   });
   return toPlanDTO(ctx, { ...plan, generatedBy: "mentor" });
 }
 
-export async function removePlanItem(ctx: ServiceContext, planId: string, itemId: string): Promise<void> {
+export async function removePlanItem(
+  ctx: ServiceContext,
+  planId: string,
+  itemId: string,
+): Promise<void> {
   requireRole(ctx, "mentor", "admin");
   const { plan } = await loadPlanForActor(ctx, planId);
-  if (plan.status === "approved") throw new ConflictError("Planos aprovados não podem mais ser editados");
+  if (plan.status === "approved")
+    throw new ConflictError("Planos aprovados não podem mais ser editados");
   await ctx.db.delete(planItems).where(and(eq(planItems.id, itemId), eq(planItems.planId, planId)));
 }
 
@@ -183,7 +225,11 @@ export async function approvePlan(ctx: ServiceContext, planId: string): Promise<
   requireRole(ctx, "mentor", "admin");
   const { plan } = await loadPlanForActor(ctx, planId);
   if (plan.status === "approved") throw new ConflictError("Este plano já foi aprovado");
-  const [count] = await ctx.db.select({ id: planItems.id }).from(planItems).where(eq(planItems.planId, planId)).limit(1);
+  const [count] = await ctx.db
+    .select({ id: planItems.id })
+    .from(planItems)
+    .where(eq(planItems.planId, planId))
+    .limit(1);
   if (!count) throw new ValidationError("O plano precisa ter pelo menos uma tarefa");
   const [updated] = await ctx.db
     .update(weeklyPlans)
@@ -194,7 +240,10 @@ export async function approvePlan(ctx: ServiceContext, planId: string): Promise<
 }
 
 /** Alunos (entre os informados) com rascunho de plano esperando aprovação. */
-export async function studentsWithPendingPlans(ctx: ServiceContext, studentIds: string[]): Promise<Set<string>> {
+export async function studentsWithPendingPlans(
+  ctx: ServiceContext,
+  studentIds: string[],
+): Promise<Set<string>> {
   if (!studentIds.length) return new Set();
   const rows = await ctx.db
     .select({ studentId: weeklyPlans.studentId })

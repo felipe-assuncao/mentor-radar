@@ -10,7 +10,16 @@ import { BriefingPanel } from "@/components/mentor/briefing-panel";
 import { MeetingForm } from "@/components/mentor/meeting-form";
 import { PlanManager } from "@/components/mentor/plan-manager";
 import { RiskBadge, RiskReasons } from "@/components/risk";
-import { Badge, Card, CardContent, CardDescription, CardHeader, CardTitle, PageHeader, StatCard } from "@/components/ui/primitives";
+import {
+  Badge,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  PageHeader,
+  StatCard,
+} from "@/components/ui/primitives";
 import { AppError } from "@/lib/errors";
 import { listCheckins } from "@/lib/services/checkins";
 import { listMeetings } from "@/lib/services/meetings";
@@ -44,7 +53,10 @@ export default async function StudentDetailPage({ params }: PageProps<"/mentor/a
 
   return (
     <>
-      <Link href={backHref} className="mb-4 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+      <Link
+        href={backHref}
+        className="mb-4 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+      >
         <ArrowLeft className="size-4" aria-hidden /> Voltar ao radar
       </Link>
       <PageHeader
@@ -59,17 +71,31 @@ export default async function StudentDetailPage({ params }: PageProps<"/mentor/a
 
           <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
             <StatCard label="Sequência" value={`${evolution.streak}d`} icon={<Flame />} />
-            <StatCard label="Estudo · 7d" value={formatMinutes(evolution.last7.minutes)} icon={<CalendarCheck />} />
+            <StatCard
+              label="Estudo · 7d"
+              value={formatMinutes(evolution.last7.minutes)}
+              icon={<CalendarCheck />}
+            />
             <StatCard
               label="Acerto · 7d"
-              value={evolution.last7.accuracy === null ? "—" : `${Math.round(evolution.last7.accuracy * 100)}%`}
+              value={
+                evolution.last7.accuracy === null
+                  ? "—"
+                  : `${Math.round(evolution.last7.accuracy * 100)}%`
+              }
               hint={`${evolution.last7.questions} questões`}
               icon={<TrendingUp />}
             />
             <StatCard
               label="Média atual"
               value={evolution.latestAverage ?? "—"}
-              hint={evolution.gapToTarget === null ? undefined : evolution.gapToTarget > 0 ? `faltam ${evolution.gapToTarget}` : "acima da meta"}
+              hint={
+                evolution.gapToTarget === null
+                  ? undefined
+                  : evolution.gapToTarget > 0
+                    ? `faltam ${evolution.gapToTarget}`
+                    : "acima da meta"
+              }
               icon={<Target />}
             />
           </div>
@@ -79,7 +105,11 @@ export default async function StudentDetailPage({ params }: PageProps<"/mentor/a
               <CardTitle>Simulados</CardTitle>
             </CardHeader>
             <CardContent>
-              <ScoresChart data={evolution.scoresOverTime} target={evolution.targetScore} height={240} />
+              <ScoresChart
+                data={evolution.scoresOverTime}
+                target={evolution.targetScore}
+                height={240}
+              />
             </CardContent>
           </Card>
         </div>
@@ -88,7 +118,9 @@ export default async function StudentDetailPage({ params }: PageProps<"/mentor/a
           <Card>
             <CardHeader>
               <CardTitle>Por que este score?</CardTitle>
-              <CardDescription>Regras determinísticas — cada fator soma pontos de 0 a 100.</CardDescription>
+              <CardDescription>
+                Regras determinísticas — cada fator soma pontos de 0 a 100.
+              </CardDescription>
             </CardHeader>
             <CardContent>
               <RiskReasons risk={evolution.risk} />
@@ -101,17 +133,24 @@ export default async function StudentDetailPage({ params }: PageProps<"/mentor/a
             </CardHeader>
             <CardContent>
               {checkins.length === 0 ? (
-                <p className="text-sm text-muted-foreground">Nenhum check-in nos últimos 90 dias.</p>
+                <p className="text-sm text-muted-foreground">
+                  Nenhum check-in nos últimos 90 dias.
+                </p>
               ) : (
                 <ul className="space-y-3">
                   {checkins.map((c) => (
                     <li key={c.id} className="space-y-1 text-sm">
                       <div className="flex items-center justify-between gap-2">
                         <span className="font-medium capitalize">{formatWeekday(c.date)}</span>
-                        <Badge tone={c.mood <= 2 ? "danger" : c.mood === 3 ? "neutral" : "success"}>{MOOD_LABELS[c.mood]}</Badge>
+                        <Badge tone={c.mood <= 2 ? "danger" : c.mood === 3 ? "neutral" : "success"}>
+                          {MOOD_LABELS[c.mood]}
+                        </Badge>
                       </div>
                       <p className="text-xs text-muted-foreground">
-                        {formatMinutes(c.totalMinutes)} · {c.subjects.map((s) => SUBJECT_LABELS[s.subject]).join(", ") || "sem matérias"} · {c.questionsDone} questões
+                        {formatMinutes(c.totalMinutes)} ·{" "}
+                        {c.subjects.map((s) => SUBJECT_LABELS[s.subject]).join(", ") ||
+                          "sem matérias"}{" "}
+                        · {c.questionsDone} questões
                       </p>
                       {c.note && <p className="text-xs italic text-muted-foreground">“{c.note}”</p>}
                     </li>
@@ -156,7 +195,10 @@ export default async function StudentDetailPage({ params }: PageProps<"/mentor/a
               <ol className="relative space-y-5 border-l pl-5">
                 {meetings.map((m) => (
                   <li key={m.id} className="relative">
-                    <span className="absolute top-1.5 -left-[25px] size-2.5 rounded-full border-2 border-card bg-primary" aria-hidden />
+                    <span
+                      className="absolute top-1.5 -left-[25px] size-2.5 rounded-full border-2 border-card bg-primary"
+                      aria-hidden
+                    />
                     <p className="text-xs font-medium text-muted-foreground">
                       {formatDate(m.date)} {m.mentorName ? `· ${m.mentorName}` : ""}
                     </p>
@@ -164,8 +206,13 @@ export default async function StudentDetailPage({ params }: PageProps<"/mentor/a
                     {m.tasks.length > 0 && (
                       <ul className="mt-2 space-y-1">
                         {m.tasks.map((t) => (
-                          <li key={t.id} className="flex items-center gap-2 text-xs text-muted-foreground">
-                            <span className={t.done ? "text-success" : undefined}>{t.done ? "✓" : "○"}</span>
+                          <li
+                            key={t.id}
+                            className="flex items-center gap-2 text-xs text-muted-foreground"
+                          >
+                            <span className={t.done ? "text-success" : undefined}>
+                              {t.done ? "✓" : "○"}
+                            </span>
                             <span className={t.done ? "line-through" : undefined}>{t.title}</span>
                             {t.owner === "mentor" && <Badge tone="outline">mentor</Badge>}
                           </li>

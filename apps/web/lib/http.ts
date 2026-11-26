@@ -2,7 +2,13 @@ import "server-only";
 import type { ApiError, Role } from "@mentor-radar/shared";
 import { NextResponse, type NextRequest } from "next/server";
 import type { z } from "zod";
-import { AppError, ForbiddenError, RateLimitError, UnauthorizedError, ValidationError } from "./errors";
+import {
+  AppError,
+  ForbiddenError,
+  RateLimitError,
+  UnauthorizedError,
+  ValidationError,
+} from "./errors";
 import { logger } from "./logger";
 import type { ServiceContext } from "./services/context";
 import { actorFromHeaders, contextFor } from "./session";
@@ -18,14 +24,21 @@ export function errorResponse(error: unknown): NextResponse<ApiError> {
   if (error instanceof AppError) {
     const body: ApiError = { error: { code: error.code, message: error.message } };
     if (error instanceof ValidationError) body.error.issues = error.issues;
-    const headers: HeadersInit = error instanceof RateLimitError ? { "Retry-After": String(error.retryAfterSeconds) } : {};
+    const headers: HeadersInit =
+      error instanceof RateLimitError ? { "Retry-After": String(error.retryAfterSeconds) } : {};
     return NextResponse.json(body, { status: error.status, headers });
   }
   logger.error({ err: error }, "erro inesperado na API");
-  return NextResponse.json({ error: { code: "internal_error", message: "Erro inesperado. Tente novamente." } }, { status: 500 });
+  return NextResponse.json(
+    { error: { code: "internal_error", message: "Erro inesperado. Tente novamente." } },
+    { status: 500 },
+  );
 }
 
-export async function parseJson<S extends z.ZodType>(req: NextRequest, schema: S): Promise<z.infer<S>> {
+export async function parseJson<S extends z.ZodType>(
+  req: NextRequest,
+  schema: S,
+): Promise<z.infer<S>> {
   let body: unknown;
   try {
     body = await req.json();
@@ -63,7 +76,10 @@ export function apiRoute<P extends Record<string, string> = Record<string, never
     } catch (error) {
       return errorResponse(error);
     } finally {
-      logger.debug({ method: req.method, path: req.nextUrl.pathname, ms: Date.now() - started }, "api");
+      logger.debug(
+        { method: req.method, path: req.nextUrl.pathname, ms: Date.now() - started },
+        "api",
+      );
     }
   };
 }

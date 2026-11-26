@@ -22,7 +22,10 @@ export function Heatmap({ data }: { data: { date: string; minutes: number }[] })
   if (!data.length) return null;
   const first = new Date(`${data[0]!.date}T12:00:00Z`).getUTCDay(); // 0 = domingo
   const offset = (first + 6) % 7; // semana começando na segunda
-  const cells: ({ date: string; minutes: number } | null)[] = [...Array<null>(offset).fill(null), ...data];
+  const cells: ({ date: string; minutes: number } | null)[] = [
+    ...Array<null>(offset).fill(null),
+    ...data,
+  ];
   const weeks = Math.ceil(cells.length / 7);
   const activeDays = data.filter((d) => d.minutes > 0).length;
 
@@ -31,7 +34,10 @@ export function Heatmap({ data }: { data: { date: string; minutes: number }[] })
       <div className="overflow-x-auto pb-1">
         <div
           className="grid w-max grid-flow-col gap-[3px]"
-          style={{ gridTemplateRows: "repeat(7, minmax(0, 1fr))", gridTemplateColumns: `repeat(${weeks}, minmax(0, 1fr))` }}
+          style={{
+            gridTemplateRows: "repeat(7, minmax(0, 1fr))",
+            gridTemplateColumns: `repeat(${weeks}, minmax(0, 1fr))`,
+          }}
           role="img"
           aria-label={`Constância: ${activeDays} dias com estudo nos últimos ${data.length} dias`}
         >

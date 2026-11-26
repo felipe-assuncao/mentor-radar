@@ -12,10 +12,20 @@ export interface MeetingDTO {
   date: string;
   notes: string;
   mentorName: string | null;
-  tasks: { id: string; title: string; owner: "student" | "mentor"; dueDate: string | null; done: boolean }[];
+  tasks: {
+    id: string;
+    title: string;
+    owner: "student" | "mentor";
+    dueDate: string | null;
+    done: boolean;
+  }[];
 }
 
-export async function listMeetings(ctx: ServiceContext, studentId?: string, limit = 10): Promise<MeetingDTO[]> {
+export async function listMeetings(
+  ctx: ServiceContext,
+  studentId?: string,
+  limit = 10,
+): Promise<MeetingDTO[]> {
   const student = await resolveStudent(ctx, studentId);
   const rows = await ctx.db
     .select({ id: meetings.id, date: meetings.date, notes: meetings.notes, mentorName: user.name })
@@ -48,7 +58,12 @@ export async function createMeeting(ctx: ServiceContext, input: MeetingInput): P
   const meetingId = await ctx.db.transaction(async (tx) => {
     const [meeting] = await tx
       .insert(meetings)
-      .values({ studentId: student.id, mentorId: ctx.actor.userId, date: ctx.today, notes: input.notes })
+      .values({
+        studentId: student.id,
+        mentorId: ctx.actor.userId,
+        date: ctx.today,
+        notes: input.notes,
+      })
       .returning({ id: meetings.id });
     if (!meeting) throw new Error("falha ao salvar encontro");
     if (input.tasks.length) {

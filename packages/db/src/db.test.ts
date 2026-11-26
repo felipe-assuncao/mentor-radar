@@ -18,7 +18,10 @@ afterAll(async () => {
 
 describe("seed", () => {
   it("cria 1 admin, 4 mentores e 60 alunos", async () => {
-    const rows = await handle.db.select({ role: user.role, total: count() }).from(user).groupBy(user.role);
+    const rows = await handle.db
+      .select({ role: user.role, total: count() })
+      .from(user)
+      .groupBy(user.role);
     const byRole = Object.fromEntries(rows.map((r) => [r.role, r.total]));
     expect(byRole).toEqual({ admin: 1, mentor: 4, student: 60 });
   });
@@ -56,14 +59,22 @@ describe("constraints do banco", () => {
   it("impede mais acertos do que questões", async () => {
     const [s] = await handle.db.select({ id: students.id }).from(students).limit(1);
     await expect(
-      handle.db.insert(checkins).values({ studentId: s!.id, date: "2030-01-02", mood: 3, questionsDone: 5, questionsCorrect: 6 }),
+      handle.db.insert(checkins).values({
+        studentId: s!.id,
+        date: "2030-01-02",
+        mood: 3,
+        questionsDone: 5,
+        questionsCorrect: 6,
+      }),
     ).rejects.toThrow();
   });
 
   it("impede dois check-ins no mesmo dia para o mesmo aluno", async () => {
     const [s] = await handle.db.select({ id: students.id }).from(students).limit(1);
     await handle.db.insert(checkins).values({ studentId: s!.id, date: "2030-01-03", mood: 3 });
-    await expect(handle.db.insert(checkins).values({ studentId: s!.id, date: "2030-01-03", mood: 4 })).rejects.toThrow();
+    await expect(
+      handle.db.insert(checkins).values({ studentId: s!.id, date: "2030-01-03", mood: 4 }),
+    ).rejects.toThrow();
   });
 
   it("impede nota de simulado acima de 1000", async () => {

@@ -12,7 +12,11 @@ const { checkins, checkinSubjects } = schema;
 /** Quantos dias para trás o aluno ainda pode registrar um check-in esquecido. */
 export const LATE_CHECKIN_DAYS = 7;
 
-export async function listCheckins(ctx: ServiceContext, studentId?: string, limit = 30): Promise<CheckinDTO[]> {
+export async function listCheckins(
+  ctx: ServiceContext,
+  studentId?: string,
+  limit = 30,
+): Promise<CheckinDTO[]> {
   const student = await resolveStudent(ctx, studentId);
   const history = (await loadHistories(ctx.db, [student.id], ctx.today)).get(student.id);
   return (history?.checkins ?? []).slice(0, limit);
@@ -30,9 +34,10 @@ export async function upsertCheckin(ctx: ServiceContext, input: CheckinInput): P
     ]);
   }
   if (input.date < addDays(ctx.today, -LATE_CHECKIN_DAYS)) {
-    throw new ValidationError(`Check-ins só podem ser registrados até ${LATE_CHECKIN_DAYS} dias depois`, [
-      { path: "date", message: "Data muito antiga" },
-    ]);
+    throw new ValidationError(
+      `Check-ins só podem ser registrados até ${LATE_CHECKIN_DAYS} dias depois`,
+      [{ path: "date", message: "Data muito antiga" }],
+    );
   }
 
   const id = await ctx.db.transaction(async (tx) => {
@@ -61,7 +66,9 @@ export async function upsertCheckin(ctx: ServiceContext, input: CheckinInput): P
 
     await tx.delete(checkinSubjects).where(eq(checkinSubjects.checkinId, row.id));
     if (input.subjects.length) {
-      await tx.insert(checkinSubjects).values(input.subjects.map((s) => ({ checkinId: row.id, ...s })));
+      await tx
+        .insert(checkinSubjects)
+        .values(input.subjects.map((s) => ({ checkinId: row.id, ...s })));
     }
     return row.id;
   });

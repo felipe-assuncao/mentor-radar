@@ -26,12 +26,7 @@ export interface RiskInput {
 }
 
 export type RiskFactor =
-  | "inactivity"
-  | "studyDrop"
-  | "mockTrend"
-  | "mood"
-  | "planCompletion"
-  | "meetingGap";
+  "inactivity" | "studyDrop" | "mockTrend" | "mood" | "planCompletion" | "meetingGap";
 
 export type RiskWeights = Record<RiskFactor, number>;
 

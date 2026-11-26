@@ -94,7 +94,10 @@ export interface RulePlanInput {
 
 function weakestArea(scores: Record<Area, number> | null): Area | null {
   if (!scores) return null;
-  return AREAS.filter((a) => a !== "redacao").reduce((low, a) => (scores[a] < scores[low] ? a : low), "linguagens" as Area);
+  return AREAS.filter((a) => a !== "redacao").reduce(
+    (low, a) => (scores[a] < scores[low] ? a : low),
+    "linguagens" as Area,
+  );
 }
 
 /**

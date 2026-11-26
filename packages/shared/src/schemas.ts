@@ -50,10 +50,10 @@ export const checkinInput = z
     message: "Acertos não podem passar do total de questões",
     path: ["questionsCorrect"],
   })
-  .refine(
-    (value) => value.subjects.reduce((sum, item) => sum + item.minutes, 0) <= 18 * 60,
-    { message: "Total de estudo acima de 18h no dia", path: ["subjects"] },
-  );
+  .refine((value) => value.subjects.reduce((sum, item) => sum + item.minutes, 0) <= 18 * 60, {
+    message: "Total de estudo acima de 18h no dia",
+    path: ["subjects"],
+  });
 export type CheckinInput = z.infer<typeof checkinInput>;
 
 const score = z.coerce.number().int().min(0).max(1000);

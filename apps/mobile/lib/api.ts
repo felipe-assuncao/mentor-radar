@@ -34,7 +34,11 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers);
   headers.set("Content-Type", "application/json");
   if (cookie) headers.set("Cookie", cookie);
-  const response = await fetch(`${API_URL}/api/v1${path}`, { ...init, credentials: "omit", headers });
+  const response = await fetch(`${API_URL}/api/v1${path}`, {
+    ...init,
+    credentials: "omit",
+    headers,
+  });
   if (!response.ok) {
     const body = (await response.json().catch(() => null)) as ApiError | null;
     throw new ApiRequestError(
@@ -52,10 +56,15 @@ export const api = {
   me: () => request<MeResponse>("/me"),
   evolution: () => request<EvolutionDTO>("/evolution"),
   checkins: (limit = 8) => request<CheckinDTO[]>(`/checkins?limit=${limit}`),
-  saveCheckin: (input: CheckinInput) => request<CheckinDTO>("/checkins", { method: "POST", body: JSON.stringify(input) }),
+  saveCheckin: (input: CheckinInput) =>
+    request<CheckinDTO>("/checkins", { method: "POST", body: JSON.stringify(input) }),
   exams: () => request<MockExamDTO[]>("/mock-exams"),
-  saveExam: (input: MockExamInput) => request<MockExamDTO>("/mock-exams", { method: "POST", body: JSON.stringify(input) }),
+  saveExam: (input: MockExamInput) =>
+    request<MockExamDTO>("/mock-exams", { method: "POST", body: JSON.stringify(input) }),
   currentPlan: () => request<{ plan: WeeklyPlanDTO | null }>("/plans/current"),
   togglePlanItem: (id: string, done: boolean) =>
-    request<{ id: string; done: boolean }>(`/plan-items/${id}`, { method: "PATCH", body: JSON.stringify({ done }) }),
+    request<{ id: string; done: boolean }>(`/plan-items/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify({ done }),
+    }),
 };

@@ -7,8 +7,10 @@ import { Fragment, type ReactNode } from "react";
 function inline(text: string): ReactNode[] {
   const parts = text.split(/(\*\*[^*]+\*\*|_[^_]+_)/g).filter(Boolean);
   return parts.map((part, i) => {
-    if (part.startsWith("**") && part.endsWith("**")) return <strong key={i}>{part.slice(2, -2)}</strong>;
-    if (part.startsWith("_") && part.endsWith("_") && part.length > 2) return <em key={i}>{part.slice(1, -1)}</em>;
+    if (part.startsWith("**") && part.endsWith("**"))
+      return <strong key={i}>{part.slice(2, -2)}</strong>;
+    if (part.startsWith("_") && part.endsWith("_") && part.length > 2)
+      return <em key={i}>{part.slice(1, -1)}</em>;
     return <Fragment key={i}>{part}</Fragment>;
   });
 }
@@ -22,7 +24,10 @@ export function Markdown({ text }: { text: string }) {
     if (!list) return;
     const Tag = list.ordered ? "ol" : "ul";
     blocks.push(
-      <Tag key={`l-${blocks.length}`} className={list.ordered ? "list-decimal space-y-1.5 pl-5" : "list-disc space-y-1.5 pl-5"}>
+      <Tag
+        key={`l-${blocks.length}`}
+        className={list.ordered ? "list-decimal space-y-1.5 pl-5" : "list-disc space-y-1.5 pl-5"}
+      >
         {list.items.map((item, i) => (
           <li key={i} className="pl-1 marker:text-muted-foreground">
             {inline(item)}
@@ -42,7 +47,10 @@ export function Markdown({ text }: { text: string }) {
     if (heading) {
       flushList();
       blocks.push(
-        <h3 key={`h-${blocks.length}`} className="mt-5 mb-2 text-xs font-semibold tracking-wide text-primary uppercase first:mt-0">
+        <h3
+          key={`h-${blocks.length}`}
+          className="mt-5 mb-2 text-xs font-semibold tracking-wide text-primary uppercase first:mt-0"
+        >
           {heading[1]}
         </h3>,
       );

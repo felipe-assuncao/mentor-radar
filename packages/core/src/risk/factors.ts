@@ -29,7 +29,10 @@ export function inactivityFactor(input: RiskInput): FactorSignal | null {
   }
 
   const days = daysBetween(last, input.today);
-  return signal(ramp(days, p.startAfterDays, p.maxAtDays), `Sem check-in há ${pluralize(days, "dia", "dias")}`);
+  return signal(
+    ramp(days, p.startAfterDays, p.maxAtDays),
+    `Sem check-in há ${pluralize(days, "dia", "dias")}`,
+  );
 }
 
 function averageMinutes(input: RiskInput, days: number): number {
@@ -74,8 +77,12 @@ export function mockTrendFactor(input: RiskInput): FactorSignal | null {
   if (worst === null || -worst.delta < p.minDrop) return null;
 
   const drop = Math.round(-worst.delta);
-  const window = recent.length === 2 ? "nos 2 últimos simulados" : `nos últimos ${recent.length} simulados`;
-  return signal(ramp(drop, 0, p.maxAtDrop), `${AREA_LABELS[worst.area]} caiu ${drop} pontos ${window}`);
+  const window =
+    recent.length === 2 ? "nos 2 últimos simulados" : `nos últimos ${recent.length} simulados`;
+  return signal(
+    ramp(drop, 0, p.maxAtDrop),
+    `${AREA_LABELS[worst.area]} caiu ${drop} pontos ${window}`,
+  );
 }
 
 export function moodFactor(input: RiskInput): FactorSignal | null {
@@ -111,5 +118,8 @@ export function meetingGapFactor(input: RiskInput): FactorSignal | null {
     );
   }
   const days = daysBetween(input.lastMeetingDate, input.today);
-  return signal(ramp(days, p.okUntilDays, p.maxAtDays), `Último encontro com o mentor há ${days} dias`);
+  return signal(
+    ramp(days, p.okUntilDays, p.maxAtDays),
+    `Último encontro com o mentor há ${days} dias`,
+  );
 }

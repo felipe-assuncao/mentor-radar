@@ -3,7 +3,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AreaEvolutionChart, MentorLoadChart, RiskDonut } from "@/components/charts/admin-charts";
 import { buttonClasses } from "@/components/ui/button";
-import { Badge, Card, CardContent, CardDescription, CardHeader, CardTitle, PageHeader, StatCard } from "@/components/ui/primitives";
+import {
+  Badge,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  PageHeader,
+  StatCard,
+} from "@/components/ui/primitives";
 import { getAdminOverview } from "@/lib/services/admin";
 import { requireContext } from "@/lib/session";
 
@@ -15,7 +24,10 @@ export default async function AdminOverviewPage() {
 
   return (
     <>
-      <PageHeader title="Visão geral da operação" description="Saúde da carteira de alunos, carga dos mentores e evolução das notas." />
+      <PageHeader
+        title="Visão geral da operação"
+        description="Saúde da carteira de alunos, carga dos mentores e evolução das notas."
+      />
 
       <div className="mb-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <StatCard label="Alunos ativos" value={overview.activeStudents} icon={<Users />} />
@@ -33,7 +45,13 @@ export default async function AdminOverviewPage() {
           icon={<UserPlus />}
           tone={overview.unassignedStudents ? "warning" : "success"}
         />
-        <StatCard label="Sem encontro +14d" value={overview.withoutMeeting14.length} hint="precisam de agenda" icon={<CalendarX />} tone={overview.withoutMeeting14.length ? "warning" : "success"} />
+        <StatCard
+          label="Sem encontro +14d"
+          value={overview.withoutMeeting14.length}
+          hint="precisam de agenda"
+          icon={<CalendarX />}
+          tone={overview.withoutMeeting14.length ? "warning" : "success"}
+        />
       </div>
 
       {overview.unassignedStudents > 0 && (
@@ -81,7 +99,9 @@ export default async function AdminOverviewPage() {
           </CardHeader>
           <CardContent className="overflow-x-auto">
             {overview.withoutMeeting14.length === 0 ? (
-              <p className="text-sm text-muted-foreground">Todos os alunos tiveram encontro nas últimas duas semanas.</p>
+              <p className="text-sm text-muted-foreground">
+                Todos os alunos tiveram encontro nas últimas duas semanas.
+              </p>
             ) : (
               <table className="w-full min-w-[480px] text-sm">
                 <thead>
@@ -95,12 +115,19 @@ export default async function AdminOverviewPage() {
                   {overview.withoutMeeting14.map((row) => (
                     <tr key={row.studentId} className="border-b last:border-0">
                       <td className="py-2.5">
-                        <Link href={`/mentor/alunos/${row.studentId}`} className="font-medium hover:text-primary hover:underline">
+                        <Link
+                          href={`/mentor/alunos/${row.studentId}`}
+                          className="font-medium hover:text-primary hover:underline"
+                        >
                           {row.name}
                         </Link>
                       </td>
-                      <td className="py-2.5 text-muted-foreground">{row.mentorName ?? <Badge tone="warning">sem mentor</Badge>}</td>
-                      <td className="py-2.5 text-right tabular-nums">{row.daysSince === null ? "nunca" : `há ${row.daysSince} dias`}</td>
+                      <td className="py-2.5 text-muted-foreground">
+                        {row.mentorName ?? <Badge tone="warning">sem mentor</Badge>}
+                      </td>
+                      <td className="py-2.5 text-right tabular-nums">
+                        {row.daysSince === null ? "nunca" : `há ${row.daysSince} dias`}
+                      </td>
                     </tr>
                   ))}
                 </tbody>

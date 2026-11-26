@@ -29,7 +29,10 @@ async function readAll(stream: ReadableStream<Uint8Array>): Promise<string> {
 beforeAll(async () => {
   handle = await createTestDb();
   await seedDatabase(handle.db, { password: "senha-de-teste", today: TODAY });
-  const [row] = await handle.db.select().from(schema.students).where(eq(schema.students.userId, "seed-student-01"));
+  const [row] = await handle.db
+    .select()
+    .from(schema.students)
+    .where(eq(schema.students.userId, "seed-student-01"));
   demoStudentId = row!.id;
 });
 
@@ -101,7 +104,10 @@ describe("modo demo", () => {
       "Conversamos sobre o simulado. Combinamos: refazer as questões erradas de Química até amanhã; enviar a redação nova na sexta. Eu vou mandar uma lista de exercícios de Física.",
     );
     expect(tasks.map((t) => t.title)).toEqual(
-      expect.arrayContaining([expect.stringMatching(/^Refazer as questões erradas/), expect.stringMatching(/^Enviar a redação/)]),
+      expect.arrayContaining([
+        expect.stringMatching(/^Refazer as questões erradas/),
+        expect.stringMatching(/^Enviar a redação/),
+      ]),
     );
     expect(tasks.find((t) => /lista de exercícios/.test(t.title))?.owner).toBe("mentor");
     expect(tasks.find((t) => /^Refazer/.test(t.title))?.dueInDays).toBe(1);
@@ -127,9 +133,16 @@ describe("briefing em streaming com cache", () => {
   });
 
   it("aluno não pode gerar briefing", async () => {
-    const studentCtx: ServiceContext = { ...mentorCtx(), actor: { userId: "seed-student-01", role: "student", name: "Ana", email: "a@teste" } };
-    await expect(createBriefingStream(studentCtx, demoStudentId)).rejects.toBeInstanceOf(ForbiddenError);
-    await expect(extractActionItems(studentCtx, "Combinamos: fazer 20 questões")).rejects.toBeInstanceOf(ForbiddenError);
+    const studentCtx: ServiceContext = {
+      ...mentorCtx(),
+      actor: { userId: "seed-student-01", role: "student", name: "Ana", email: "a@teste" },
+    };
+    await expect(createBriefingStream(studentCtx, demoStudentId)).rejects.toBeInstanceOf(
+      ForbiddenError,
+    );
+    await expect(
+      extractActionItems(studentCtx, "Combinamos: fazer 20 questões"),
+    ).rejects.toBeInstanceOf(ForbiddenError);
   });
 });
 

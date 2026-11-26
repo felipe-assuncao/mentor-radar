@@ -17,8 +17,14 @@ export default async function AdminRadarPage({ searchParams }: PageProps<"/coord
 
   return (
     <>
-      <PageHeader title="Radar geral" description="Todos os alunos da operação, do maior para o menor risco." />
-      <nav aria-label="Filtrar por mentor" className="-mx-1 mb-4 flex gap-1 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <PageHeader
+        title="Radar geral"
+        description="Todos os alunos da operação, do maior para o menor risco."
+      />
+      <nav
+        aria-label="Filtrar por mentor"
+        className="-mx-1 mb-4 flex gap-1 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
         {[{ id: undefined, name: "Todos os mentores" }, ...mentors].map((m) => (
           <Link
             key={m.id ?? "all"}
@@ -26,7 +32,9 @@ export default async function AdminRadarPage({ searchParams }: PageProps<"/coord
             aria-current={mentorId === m.id ? "page" : undefined}
             className={cn(
               "rounded-full border px-3 py-1 text-sm whitespace-nowrap transition-colors",
-              mentorId === m.id ? "border-primary bg-accent font-medium text-accent-foreground" : "hover:bg-muted",
+              mentorId === m.id
+                ? "border-primary bg-accent font-medium text-accent-foreground"
+                : "hover:bg-muted",
             )}
           >
             {m.name}

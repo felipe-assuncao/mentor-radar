@@ -27,7 +27,10 @@ export default function TabsLayout() {
       <Screen>
         <View className="gap-4 pt-16">
           <Text className="text-xl font-bold text-foreground">O app é para alunos</Text>
-          <Text className="text-base text-muted-foreground">Mentores e coordenação usam o painel web, com o radar de risco e o briefing pré-mentoria.</Text>
+          <Text className="text-base text-muted-foreground">
+            Mentores e coordenação usam o painel web, com o radar de risco e o briefing
+            pré-mentoria.
+          </Text>
           <Button title="Sair" variant="outline" onPress={() => authClient.signOut()} />
         </View>
       </Screen>
@@ -41,13 +44,40 @@ export default function TabsLayout() {
         headerShown: false,
         tabBarActiveTintColor: primary,
         tabBarInactiveTintColor: dark ? "#a0aaba" : "#657084",
-        tabBarStyle: { backgroundColor: dark ? "#1d232d" : "#ffffff", borderTopColor: dark ? "#2e3643" : "#e2e7ec" },
+        tabBarStyle: {
+          backgroundColor: dark ? "#1d232d" : "#ffffff",
+          borderTopColor: dark ? "#2e3643" : "#e2e7ec",
+        },
       }}
     >
-      <Tabs.Screen name="index" options={{ title: "Hoje", tabBarIcon: ({ color, size }) => <CalendarCheck color={color} size={size} /> }} />
-      <Tabs.Screen name="plano" options={{ title: "Plano", tabBarIcon: ({ color, size }) => <ClipboardList color={color} size={size} /> }} />
-      <Tabs.Screen name="simulados" options={{ title: "Simulados", tabBarIcon: ({ color, size }) => <NotebookPen color={color} size={size} /> }} />
-      <Tabs.Screen name="evolucao" options={{ title: "Evolução", tabBarIcon: ({ color, size }) => <TrendingUp color={color} size={size} /> }} />
+      <Tabs.Screen
+        name="index"
+        options={{
+          title: "Hoje",
+          tabBarIcon: ({ color, size }) => <CalendarCheck color={color} size={size} />,
+        }}
+      />
+      <Tabs.Screen
+        name="plano"
+        options={{
+          title: "Plano",
+          tabBarIcon: ({ color, size }) => <ClipboardList color={color} size={size} />,
+        }}
+      />
+      <Tabs.Screen
+        name="simulados"
+        options={{
+          title: "Simulados",
+          tabBarIcon: ({ color, size }) => <NotebookPen color={color} size={size} />,
+        }}
+      />
+      <Tabs.Screen
+        name="evolucao"
+        options={{
+          title: "Evolução",
+          tabBarIcon: ({ color, size }) => <TrendingUp color={color} size={size} />,
+        }}
+      />
     </Tabs>
   );
 }

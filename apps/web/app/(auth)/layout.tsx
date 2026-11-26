@@ -13,19 +13,25 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
           </Link>
           <ThemeToggle />
         </div>
-        <main id="conteudo" className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-10">
+        <main
+          id="conteudo"
+          className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-10"
+        >
           {children}
         </main>
       </div>
       <aside className="relative hidden overflow-hidden bg-primary text-primary-foreground lg:flex lg:flex-col lg:justify-end lg:p-12">
         <RadarArt />
         <div className="relative max-w-md space-y-4">
-          <p className="text-sm font-medium tracking-wide uppercase opacity-80">Mentoria que escala</p>
+          <p className="text-sm font-medium tracking-wide uppercase opacity-80">
+            Mentoria que escala
+          </p>
           <p className="text-3xl leading-tight font-semibold">
             Cada aluno acompanhado de perto — mesmo quando o mentor tem quarenta.
           </p>
           <p className="opacity-80">
-            Sinais de desistência detectados antes, encontros preparados em segundos e planos de estudo que se adaptam aos pontos fracos.
+            Sinais de desistência detectados antes, encontros preparados em segundos e planos de
+            estudo que se adaptam aos pontos fracos.
           </p>
         </div>
       </aside>
@@ -35,9 +41,21 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
 
 function RadarArt() {
   return (
-    <svg viewBox="0 0 400 400" className="absolute -top-24 -right-24 size-[560px] opacity-25" aria-hidden>
+    <svg
+      viewBox="0 0 400 400"
+      className="absolute -top-24 -right-24 size-[560px] opacity-25"
+      aria-hidden
+    >
       {[60, 110, 160, 200].map((r) => (
-        <circle key={r} cx="200" cy="200" r={r} fill="none" stroke="currentColor" strokeWidth="1.2" />
+        <circle
+          key={r}
+          cx="200"
+          cy="200"
+          r={r}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.2"
+        />
       ))}
       <line x1="200" y1="0" x2="200" y2="400" stroke="currentColor" strokeWidth="0.8" />
       <line x1="0" y1="200" x2="400" y2="200" stroke="currentColor" strokeWidth="0.8" />

@@ -8,7 +8,10 @@ export const GET = apiRoute<{ id: string }>(({ ctx, params }) => listMeetings(ct
 export const POST = apiRoute<{ id: string }>(
   async ({ req, ctx, params }) => {
     const body: unknown = await req.json().catch(() => null);
-    const parsed = meetingInput.safeParse({ ...(typeof body === "object" ? body : {}), studentId: params.id });
+    const parsed = meetingInput.safeParse({
+      ...(typeof body === "object" ? body : {}),
+      studentId: params.id,
+    });
     if (!parsed.success) throw toValidationError(parsed.error);
     return NextResponse.json(await createMeeting(ctx, parsed.data), { status: 201 });
   },
