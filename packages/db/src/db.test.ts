@@ -1,0 +1,84 @@
+import { count, eq } from "drizzle-orm";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import type { DbHandle } from "./client";
+import { checkins, mockExams, students, user, weeklyPlans } from "./schema";
+import { DEMO_ACCOUNTS, seedDatabase } from "./seed";
+import { createTestDb } from "./testing";
+
+let handle: DbHandle;
+
+beforeAll(async () => {
+  handle = await createTestDb();
+  await seedDatabase(handle.db, { password: "senha-de-teste", today: "2026-11-26" });
+}, 60_000);
+
+afterAll(async () => {
+  await handle.close();
+});
+
+describe("seed", () => {
+  it("cria 1 admin, 4 mentores e 60 alunos", async () => {
+    const rows = await handle.db.select({ role: user.role, total: count() }).from(user).groupBy(user.role);
+    const byRole = Object.fromEntries(rows.map((r) => [r.role, r.total]));
+    expect(byRole).toEqual({ admin: 1, mentor: 4, student: 60 });
+  });
+
+  it("cria as contas demo", async () => {
+    for (const acc of Object.values(DEMO_ACCOUNTS)) {
+      const [found] = await handle.db.select().from(user).where(eq(user.email, acc.email));
+      expect(found?.name).toBe(acc.name);
+    }
+  });
+
+  it("deixa 2 alunos novos sem mentor para a coordenação distribuir", async () => {
+    const all = await handle.db.select({ mentorId: students.mentorId }).from(students);
+    expect(all.filter((s) => s.mentorId === null)).toHaveLength(2);
+  });
+
+  it("gera histórico de check-ins, simulados e planos", async () => {
+    const [c] = await handle.db.select({ total: count() }).from(checkins);
+    const [e] = await handle.db.select({ total: count() }).from(mockExams);
+    const [p] = await handle.db.select({ total: count() }).from(weeklyPlans);
+    expect(c?.total).toBeGreaterThan(2500);
+    expect(e?.total).toBeGreaterThan(300);
+    expect(p?.total).toBeGreaterThan(100);
+  });
+});
+
+describe("constraints do banco", () => {
+  it("impede humor fora da escala", async () => {
+    const [s] = await handle.db.select({ id: students.id }).from(students).limit(1);
+    await expect(
+      handle.db.insert(checkins).values({ studentId: s!.id, date: "2030-01-01", mood: 9 }),
+    ).rejects.toThrow();
+  });
+
+  it("impede mais acertos do que questões", async () => {
+    const [s] = await handle.db.select({ id: students.id }).from(students).limit(1);
+    await expect(
+      handle.db.insert(checkins).values({ studentId: s!.id, date: "2030-01-02", mood: 3, questionsDone: 5, questionsCorrect: 6 }),
+    ).rejects.toThrow();
+  });
+
+  it("impede dois check-ins no mesmo dia para o mesmo aluno", async () => {
+    const [s] = await handle.db.select({ id: students.id }).from(students).limit(1);
+    await handle.db.insert(checkins).values({ studentId: s!.id, date: "2030-01-03", mood: 3 });
+    await expect(handle.db.insert(checkins).values({ studentId: s!.id, date: "2030-01-03", mood: 4 })).rejects.toThrow();
+  });
+
+  it("impede nota de simulado acima de 1000", async () => {
+    const [s] = await handle.db.select({ id: students.id }).from(students).limit(1);
+    await expect(
+      handle.db.insert(mockExams).values({
+        studentId: s!.id,
+        date: "2030-01-01",
+        name: "X",
+        linguagens: 1200,
+        humanas: 600,
+        natureza: 600,
+        matematica: 600,
+        redacao: 600,
+      }),
+    ).rejects.toThrow();
+  });
+});
