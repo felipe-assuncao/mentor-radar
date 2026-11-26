@@ -28,3 +28,6 @@ blob-report/
 
 # segredos do kubernetes (só o exemplo vai para o git)
 infra/k8s/**/secret.yaml
+
+# expo
+expo-env.d.ts

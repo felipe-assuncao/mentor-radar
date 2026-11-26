@@ -1,0 +1,32 @@
+{
+  "expo": {
+    "name": "Mentor Radar",
+    "slug": "mentor-radar",
+    "scheme": "mentorradar",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "dev.mentorradar.app"
+    },
+    "android": {
+      "package": "dev.mentorradar.app",
+      "edgeToEdgeEnabled": true
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-notifications",
+        {
+          "color": "#1f9e93"
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

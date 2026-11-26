@@ -1,0 +1,38 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Equivalentes em RGB dos tokens oklch do app web. */
+:root {
+  --background: 247 249 251;
+  --foreground: 24 31 46;
+  --card: 255 255 255;
+  --muted: 240 243 246;
+  --muted-foreground: 101 112 132;
+  --border: 226 231 236;
+  --primary: 21 128 120;
+  --primary-foreground: 246 253 252;
+  --accent: 225 245 242;
+  --accent-foreground: 25 86 81;
+  --success: 34 154 96;
+  --warning: 214 150 30;
+  --danger: 209 61 61;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: 21 26 34;
+    --foreground: 236 240 244;
+    --card: 29 35 45;
+    --muted: 38 45 57;
+    --muted-foreground: 160 170 186;
+    --border: 46 54 67;
+    --primary: 92 196 184;
+    --primary-foreground: 16 32 34;
+    --accent: 33 62 63;
+    --accent-foreground: 190 236 230;
+    --success: 86 200 140;
+    --warning: 236 186 80;
+    --danger: 236 120 110;
+  }
+}
