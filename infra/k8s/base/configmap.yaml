@@ -1,0 +1,14 @@
+# Configuração não sensível. Segredos ficam no Secret "mentor-radar-secrets" (ver secret.example.yaml).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mentor-radar-config
+data:
+  NODE_ENV: "production"
+  BETTER_AUTH_URL: "http://localhost"
+  ANTHROPIC_MODEL: "claude-sonnet-5-5"
+  NEXT_PUBLIC_DEMO_MODE: "true"
+  AI_RATE_LIMIT_PER_MINUTE: "10"
+  TZ_OPERATION: "America/Fortaleza"
+  LOG_LEVEL: "info"
+  DATABASE_POOL_SIZE: "10"

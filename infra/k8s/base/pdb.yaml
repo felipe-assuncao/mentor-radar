@@ -1,0 +1,10 @@
+# Durante manutenção dos nós, mantém pelo menos 1 pod atendendo.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mentor-radar-web
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: mentor-radar-web

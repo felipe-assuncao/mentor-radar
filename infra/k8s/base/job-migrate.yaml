@@ -1,0 +1,45 @@
+# Aplica as migrations do banco antes do deploy da nova versão.
+# (Jobs são imutáveis: o pipeline apaga o anterior antes de aplicar — ver infra/scripts/k8s-up.sh.)
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: mentor-radar-migrate
+  labels:
+    app.kubernetes.io/name: mentor-radar-migrate
+    app.kubernetes.io/component: migration
+spec:
+  backoffLimit: 4
+  ttlSecondsAfterFinished: 3600
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: mentor-radar-migrate
+    spec:
+      restartPolicy: OnFailure
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: migrate
+          image: mentor-radar-migrator
+          imagePullPolicy: IfNotPresent
+          command: ["node", "--import", "tsx", "scripts/migrate.ts"]
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: mentor-radar-secrets
+                  key: DATABASE_URL
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]

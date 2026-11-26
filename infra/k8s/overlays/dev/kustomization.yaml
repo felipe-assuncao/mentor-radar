@@ -1,0 +1,53 @@
+# Ambiente local no kind: Postgres dentro do cluster, imagens construídas na máquina.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: mentor-radar
+
+resources:
+  - ../../base
+  - postgres.yaml
+  - job-seed.yaml
+
+images:
+  - name: mentor-radar-web
+    newName: mentor-radar-web
+    newTag: dev
+  - name: mentor-radar-migrator
+    newName: mentor-radar-migrator
+    newTag: dev
+
+# Segredos de DESENVOLVIMENTO (valores fixos, só para o cluster local).
+secretGenerator:
+  - name: mentor-radar-secrets
+    options:
+      disableNameSuffixHash: true
+    literals:
+      - DATABASE_URL=postgres://mentor:mentor@postgres:5432/mentor_radar
+      - BETTER_AUTH_SECRET=dev-only-secret-for-kind-cluster-0123456789
+      - ANTHROPIC_API_KEY=
+      - DEMO_PASSWORD=mentor-radar-demo
+      - POSTGRES_PASSWORD=mentor
+
+patches:
+  # HPA menor no notebook: de 1 a 5 pods.
+  - target:
+      kind: HorizontalPodAutoscaler
+      name: mentor-radar-web
+    patch: |-
+      - op: replace
+        path: /spec/minReplicas
+        value: 1
+      - op: replace
+        path: /spec/maxReplicas
+        value: 5
+  - target:
+      kind: ConfigMap
+      name: mentor-radar-config
+    patch: |-
+      - op: replace
+        path: /data/BETTER_AUTH_URL
+        value: http://localhost
+      - op: replace
+        path: /data/LOG_LEVEL
+        value: debug

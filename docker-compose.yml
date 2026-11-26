@@ -1,0 +1,54 @@
+# Desenvolvimento local.
+#   Só o banco:            docker compose up -d postgres
+#   Tudo em containers:    docker compose --profile app up --build
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: mentor
+      POSTGRES_PASSWORD: mentor
+      POSTGRES_DB: mentor_radar
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mentor -d mentor_radar"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    profiles: ["app"]
+    build:
+      context: .
+      target: migrator
+    environment:
+      DATABASE_URL: postgres://mentor:mentor@postgres:5432/mentor_radar
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-mentor-radar-demo}
+    # migrations + dados de demonstração
+    command: ["sh", "-c", "node --import tsx scripts/migrate.ts && node --import tsx scripts/seed.ts"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  web:
+    profiles: ["app"]
+    build:
+      context: .
+      target: runner
+    environment:
+      DATABASE_URL: postgres://mentor:mentor@postgres:5432/mentor_radar
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:-troque-este-segredo-local-com-32-chars}
+      BETTER_AUTH_URL: http://localhost:3000
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-mentor-radar-demo}
+      NEXT_PUBLIC_DEMO_MODE: "true"
+    ports:
+      - "3000:3000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+volumes:
+  pgdata:

@@ -1,0 +1,70 @@
+# Produção: imagens publicadas pelo GitHub Actions no GHCR, banco gerenciado,
+# Secret criado fora do git (kubectl create secret / Sealed Secrets / External Secrets).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: mentor-radar
+
+resources:
+  - ../../base
+
+images:
+  - name: mentor-radar-web
+    newName: ghcr.io/seu-usuario/mentor-radar-web
+    newTag: latest # o pipeline troca pela tag do commit: kustomize edit set image ...
+  - name: mentor-radar-migrator
+    newName: ghcr.io/seu-usuario/mentor-radar-migrator
+    newTag: latest
+
+patches:
+  - target:
+      kind: Deployment
+      name: mentor-radar-web
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/imagePullPolicy
+        value: Always
+      - op: replace
+        path: /spec/template/spec/containers/0/resources
+        value:
+          requests:
+            cpu: 250m
+            memory: 384Mi
+          limits:
+            cpu: "1"
+            memory: 768Mi
+  - target:
+      kind: HorizontalPodAutoscaler
+      name: mentor-radar-web
+    patch: |-
+      - op: replace
+        path: /spec/minReplicas
+        value: 3
+      - op: replace
+        path: /spec/maxReplicas
+        value: 20
+  - target:
+      kind: ConfigMap
+      name: mentor-radar-config
+    patch: |-
+      - op: replace
+        path: /data/BETTER_AUTH_URL
+        value: https://mentorradar.exemplo.com.br
+      - op: replace
+        path: /data/NEXT_PUBLIC_DEMO_MODE
+        value: "false"
+  - target:
+      kind: Ingress
+      name: mentor-radar
+    patch: |-
+      - op: add
+        path: /metadata/annotations/cert-manager.io~1cluster-issuer
+        value: letsencrypt
+      - op: add
+        path: /spec/tls
+        value:
+          - hosts: ["mentorradar.exemplo.com.br"]
+            secretName: mentor-radar-tls
+      - op: add
+        path: /spec/rules/0/host
+        value: mentorradar.exemplo.com.br

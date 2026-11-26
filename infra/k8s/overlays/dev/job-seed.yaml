@@ -1,0 +1,31 @@
+# Dados de demonstração (só no ambiente local). Roda depois do Job de migration.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: mentor-radar-seed
+  labels:
+    app.kubernetes.io/name: mentor-radar-seed
+spec:
+  backoffLimit: 6
+  ttlSecondsAfterFinished: 3600
+  template:
+    spec:
+      restartPolicy: OnFailure
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+      containers:
+        - name: seed
+          image: mentor-radar-migrator
+          imagePullPolicy: IfNotPresent
+          command: ["node", "--import", "tsx", "scripts/seed.ts"]
+          envFrom:
+            - secretRef:
+                name: mentor-radar-secrets
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: "1"
+              memory: 384Mi

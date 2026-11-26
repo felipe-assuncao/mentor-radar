@@ -1,0 +1,26 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: mentor-radar
+
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: mentor-radar
+    includeSelectors: false
+
+resources:
+  - namespace.yaml
+  - configmap.yaml
+  - deployment.yaml
+  - service.yaml
+  - ingress.yaml
+  - hpa.yaml
+  - pdb.yaml
+  - job-migrate.yaml
+
+# As tags são trocadas em cada overlay (dev usa imagens locais; prod usa o GHCR).
+images:
+  - name: mentor-radar-web
+    newTag: latest
+  - name: mentor-radar-migrator
+    newTag: latest

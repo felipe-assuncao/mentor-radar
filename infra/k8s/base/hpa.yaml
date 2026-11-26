@@ -1,0 +1,33 @@
+# "Servidores sob demanda": o Kubernetes aumenta ou diminui o número de pods conforme a CPU.
+# Ex.: segunda-feira de manhã (todo mundo fazendo check-in) sobe; madrugada desce.
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: mentor-radar-web
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: mentor-radar-web
+  minReplicas: 2
+  maxReplicas: 10
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70 # % do "requests" de CPU (100m)
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 0
+      policies:
+        - type: Percent
+          value: 100 # pode dobrar a cada 15s
+          periodSeconds: 15
+    scaleDown:
+      stabilizationWindowSeconds: 300 # espera 5 min de calmaria antes de reduzir
+      policies:
+        - type: Pods
+          value: 1
+          periodSeconds: 60
