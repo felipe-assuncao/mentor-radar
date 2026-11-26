@@ -1,0 +1,30 @@
+node_modules/
+.pnpm-store/
+.turbo/
+.next/
+out/
+dist/
+coverage/
+.expo/
+.expo-shared/
+ios/
+android/
+*.tsbuildinfo
+.DS_Store
+
+# banco local (PGlite) e dados gerados
+.data/
+
+# variáveis de ambiente
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# testes
+playwright-report/
+test-results/
+blob-report/
+
+# segredos do kubernetes (só o exemplo vai para o git)
+infra/k8s/**/secret.yaml
