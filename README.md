@@ -229,4 +229,4 @@ O CI (GitHub Actions) roda lint, typecheck, testes, build, E2E e a validação d
 
 ---
 
-Decisões técnicas explicadas em linguagem simples: **[docs/DECISOES.md](docs/DECISOES.md)** · Roteiro de apresentação e checklist: **[docs/APRESENTACAO.md](docs/APRESENTACAO.md)**
+Decisões técnicas explicadas em linguagem simples: **[docs/DECISOES.md](docs/DECISOES.md)** · Roteiro de apresentação e checklist: **[docs/APRESENTACAO.md](docs/APRESENTACAO.md)** · Próximos passos detalhados: **[docs/PROXIMOS-PASSOS.md](docs/PROXIMOS-PASSOS.md)**
