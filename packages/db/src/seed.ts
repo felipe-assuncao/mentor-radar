@@ -44,7 +44,15 @@ export interface SeedSummary {
   plans: number;
 }
 
-type Profile = "constante" | "melhorando" | "esfriando" | "irregular";
+/**
+ * Perfis de comportamento usados para gerar dados realistas:
+ * - constante: estuda quase todo dia, humor bom
+ * - melhorando: constância e notas subindo
+ * - esfriando: some nas últimas semanas, humor cai, uma área despenca (deve ficar vermelho)
+ * - oscilando: primeiros sinais (alguns dias sem check-in, plano atrasado) — deve ficar amarelo
+ * - irregular: estuda aos trancos, notas instáveis
+ */
+type Profile = "constante" | "melhorando" | "esfriando" | "oscilando" | "irregular";
 
 // ------------------------------------------------------------------ aleatoriedade determinística
 
@@ -206,8 +214,8 @@ export async function seedDatabase(db: Database, options: SeedOptions): Promise<
   ];
 
   const profilesPerMentor: Profile[] = [
-    "melhorando", "constante", "esfriando", "constante", "melhorando", "irregular", "constante", "esfriando",
-    "constante", "melhorando", "constante", "irregular", "esfriando", "melhorando", "constante",
+    "melhorando", "constante", "esfriando", "oscilando", "melhorando", "irregular", "constante", "esfriando",
+    "oscilando", "melhorando", "constante", "irregular", "esfriando", "oscilando", "constante",
   ];
   const mentorSizes = [15, 15, 14, 14];
   const usedNames = new Set<string>([DEMO_ACCOUNTS.student.name]);
@@ -293,7 +301,7 @@ export async function seedDatabase(db: Database, options: SeedOptions): Promise<
 
   for (const s of studentSeeds) {
     if (s.mentorIndex === null) continue;
-    const silentDays = s.profile === "esfriando" ? rng.int(4, 9) : 0;
+    const silentDays = s.profile === "esfriando" ? rng.int(4, 9) : s.profile === "oscilando" ? rng.int(2, 3) : 0;
     const history = Math.min(90, s.enrolledDaysAgo);
     for (let daysAgo = history - 1; daysAgo >= 0; daysAgo--) {
       const progress = 1 - daysAgo / 90; // 0 → início da janela, 1 → hoje
@@ -321,6 +329,14 @@ export async function seedDatabase(db: Database, options: SeedOptions): Promise<
           minutes = s.dailyHours * 60 * (1 - 0.7 * cooling) * rng.float(0.8, 1.05);
           mood = Math.round(4 - 2.4 * cooling + rng.noise(0.7));
           accuracy = 0.66 - 0.12 * cooling + rng.noise(0.04);
+          break;
+        }
+        case "oscilando": {
+          const wobble = daysAgo < 12 ? 1 - daysAgo / 12 : 0; // últimos ~12 dias
+          probability = daysAgo < silentDays ? 0 : 0.88 - 0.3 * wobble;
+          minutes = s.dailyHours * 60 * (1 - 0.35 * wobble) * rng.float(0.8, 1.05);
+          mood = Math.round(4 - 1.3 * wobble + rng.noise(0.6));
+          accuracy = 0.64 - 0.05 * wobble + rng.noise(0.04);
           break;
         }
         case "irregular":
@@ -395,6 +411,11 @@ export async function seedDatabase(db: Database, options: SeedOptions): Promise<
             value += n * 4 + rng.noise(14) - (area === fallingArea ? late * 32 : late * 6);
             break;
           }
+          case "oscilando": {
+            const late = Math.max(0, n - (examDays.length - 3));
+            value += n * 3 + rng.noise(12) - (area === fallingArea ? late * 14 : 0);
+            break;
+          }
           case "irregular":
             value += rng.noise(45);
             break;
@@ -413,7 +434,7 @@ export async function seedDatabase(db: Database, options: SeedOptions): Promise<
   for (const s of studentSeeds) {
     if (s.mentorIndex === null) continue;
     const mentorId = mentorIds[s.mentorIndex] as string;
-    const lastGap = s.profile === "esfriando" ? rng.int(16, 30) : rng.int(1, 9);
+    const lastGap = s.profile === "esfriando" ? rng.int(16, 30) : s.profile === "oscilando" ? rng.int(13, 19) : rng.int(1, 9);
     const firstName = s.name.split(" ")[0];
     for (let daysAgo = lastGap; daysAgo < Math.min(90, s.enrolledDaysAgo); daysAgo += rng.int(7, 10)) {
       const weak = rng.pick(s.weakSubjects.length ? s.weakSubjects : (["matematica"] as Subject[]));
@@ -457,7 +478,7 @@ export async function seedDatabase(db: Database, options: SeedOptions): Promise<
   const currentWeek = startOfWeek(today);
   const planRows: (typeof weeklyPlans.$inferInsert)[] = [];
   const itemRows: (typeof planItems.$inferInsert)[] = [];
-  const completionByProfile: Record<Profile, number> = { constante: 0.85, melhorando: 0.9, esfriando: 0.2, irregular: 0.5 };
+  const completionByProfile: Record<Profile, number> = { constante: 0.85, melhorando: 0.9, esfriando: 0.2, oscilando: 0.45, irregular: 0.5 };
 
   const latestScores = (studentId: string) => {
     const exams = examRows.filter((e) => e.studentId === studentId).sort((a, b) => a.date.localeCompare(b.date));

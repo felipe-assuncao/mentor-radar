@@ -11,3 +11,6 @@ allowBuilds:
   sharp: true
   unrs-resolver: true
   "@tailwindcss/oxide": true
+
+minimumReleaseAgeExclude:
+  - lucide-react@1.81.0
