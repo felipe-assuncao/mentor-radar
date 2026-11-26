@@ -39,6 +39,23 @@ function findRepoRoot(start = process.cwd()): string {
 }
 
 /**
+ * O PGlite em arquivo precisa ser fechado antes de o processo sair; se for morto no meio,
+ * o diretório de dados fica inconsistente. Aqui garantimos o fechamento em Ctrl+C / SIGTERM.
+ */
+function closeOnShutdown(client: PGlite) {
+  let closing = false;
+  const shutdown = (signal: NodeJS.Signals) => {
+    if (closing) return;
+    closing = true;
+    client
+      .close()
+      .catch(() => undefined)
+      .finally(() => process.kill(process.pid, signal));
+  };
+  for (const signal of ["SIGINT", "SIGTERM"] as const) process.once(signal, shutdown);
+}
+
+/**
  * Cria a conexão a partir de uma URL:
  * - `postgres://...`     → PostgreSQL de verdade (Docker, Kubernetes, gerenciado)
  * - `pglite:memory`      → PostgreSQL em WebAssembly, em memória (testes)
@@ -65,6 +82,7 @@ export function createDb(url: string = process.env.DATABASE_URL || DEFAULT_DATAB
       const path = isAbsolute(target) ? target : resolve(findRepoRoot(), target);
       mkdirSync(dirname(path), { recursive: true });
       client = new PGlite(path);
+      closeOnShutdown(client);
     }
     const typed = drizzlePglite(client, { schema });
     return {
