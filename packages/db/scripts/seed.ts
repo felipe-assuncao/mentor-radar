@@ -1,12 +1,13 @@
 import { createDb } from "../src/client";
 import { DEMO_ACCOUNTS, seedDatabase } from "../src/seed";
-import { loadRootEnv } from "./env";
+import { describeDatabase, loadRootEnv } from "./env";
 
 loadRootEnv();
 
 const handle = createDb();
 const password = process.env.DEMO_PASSWORD || "mentor-radar-demo";
 
+console.info(`[seed] banco: ${describeDatabase()}`);
 try {
   await handle.migrate();
   const started = Date.now();

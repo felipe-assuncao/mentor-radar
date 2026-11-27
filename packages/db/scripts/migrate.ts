@@ -1,11 +1,11 @@
 import { createDb } from "../src/client";
-import { loadRootEnv } from "./env";
+import { describeDatabase, loadRootEnv } from "./env";
 
 loadRootEnv();
 
 const handle = createDb();
 const started = Date.now();
-console.info(`[migrate] aplicando migrations (${handle.kind})...`);
+console.info(`[migrate] aplicando migrations em ${describeDatabase()}...`);
 try {
   await handle.migrate();
   console.info(`[migrate] ok em ${Date.now() - started}ms`);
