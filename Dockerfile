@@ -32,6 +32,8 @@ RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
 # 2) O código-fonte. O `turbo prune` só copia os pacotes; o tsconfig compartilhado da raiz vem à parte.
 COPY --from=pruner /repo/out/full/ .
 COPY --from=pruner /repo/tsconfig.base.json ./
+# Poucos workers no build: com um worker por CPU, a VM do Docker Desktop fica sem memória.
+ENV NEXT_BUILD_CPUS=2
 RUN pnpm --filter @mentor-radar/web build
 
 # ---------------------------------------------------------------- migrator

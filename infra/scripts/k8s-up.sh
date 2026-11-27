@@ -16,11 +16,20 @@ need kubectl "brew install kubectl"
 
 step() { printf "\n\033[1;36m▶ %s\033[0m\n" "$1"; }
 
+# As imagens são construídas ANTES de criar o cluster: o build do Next consome bastante memória
+# e não deve disputar a VM do Docker com os 3 nós do kind.
+step "Construindo as imagens Docker (web + migrator)"
+docker build --target runner -t mentor-radar-web:dev "$ROOT"
+docker build --target migrator -t mentor-radar-migrator:dev "$ROOT"
+
 if ! kind get clusters | grep -qx "$CLUSTER"; then
   step "Criando cluster kind ($CLUSTER) com 1 control-plane + 2 workers"
   kind create cluster --config "$ROOT/infra/kind/cluster.yaml"
 else
   step "Cluster $CLUSTER já existe — reutilizando"
+  # Se o Docker Desktop reiniciou, os nós ficam parados: religa.
+  docker start "$CLUSTER-control-plane" "$CLUSTER-worker" "$CLUSTER-worker2" >/dev/null 2>&1 || true
+  kubectl --context "kind-$CLUSTER" wait --for=condition=Ready nodes --all --timeout=120s >/dev/null 2>&1 || true
 fi
 kubectl config use-context "kind-$CLUSTER" >/dev/null
 
@@ -31,10 +40,6 @@ kubectl apply -f "https://github.com/kubernetes-sigs/metrics-server/releases/dow
 # No kind os kubelets usam certificado autoassinado.
 kubectl -n kube-system patch deployment metrics-server --type=json \
   -p='[{"op":"add","path":"/spec/template/spec/containers/0/args/-","value":"--kubelet-insecure-tls"}]' >/dev/null 2>&1 || true
-
-step "Construindo as imagens Docker (web + migrator)"
-docker build --target runner -t mentor-radar-web:dev "$ROOT"
-docker build --target migrator -t mentor-radar-migrator:dev "$ROOT"
 
 step "Carregando as imagens no cluster"
 kind load docker-image mentor-radar-web:dev mentor-radar-migrator:dev --name "$CLUSTER"

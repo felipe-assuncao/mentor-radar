@@ -15,6 +15,10 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ["@electric-sql/pglite", "pino"],
   poweredByHeader: false,
   typedRoutes: true,
+  // No Docker o build roda numa VM com pouca memória: limitar os workers evita o OOM (SIGKILL).
+  ...(process.env.NEXT_BUILD_CPUS && {
+    experimental: { cpus: Number(process.env.NEXT_BUILD_CPUS) },
+  }),
   async headers() {
     return [
       {

@@ -7,6 +7,12 @@ NS="mentor-radar"
 DURATION="${1:-180}"
 WORKERS=6
 
+if ! kubectl --context kind-mentor-radar -n "$NS" get deployment mentor-radar-web >/dev/null 2>&1; then
+  echo "❌ O cluster local não está de pé. Rode antes: pnpm k8s:up"
+  exit 1
+fi
+kubectl config use-context kind-mentor-radar >/dev/null
+
 cleanup() { kubectl -n "$NS" delete deployment load-generator --ignore-not-found >/dev/null; }
 trap cleanup EXIT
 
