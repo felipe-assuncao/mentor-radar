@@ -44,8 +44,14 @@ export const auth = betterAuth({
     updateAge: 60 * 60 * 24,
     cookieCache: { enabled: true, maxAge: 60 * 5 },
   },
-  // Origens do app mobile (deep link do Expo).
-  trustedOrigins: ["mentorradar://", ...(isProduction ? [] : ["exp://", "http://localhost:8081"])],
+  // Origens do app mobile: o build próprio usa o esquema `mentorradar://`; o Expo Go usa `exp://`.
+  // O demo público (NEXT_PUBLIC_DEMO_MODE) aceita o Expo Go para o app rodar no celular contra ele.
+  // Navegadores nunca enviam essas origens, então isso não abre brecha de CSRF para sites.
+  trustedOrigins: [
+    "mentorradar://",
+    ...(!isProduction || env.NEXT_PUBLIC_DEMO_MODE ? ["exp://", "exps://"] : []),
+    ...(isProduction ? [] : ["http://localhost:8081"]),
+  ],
   rateLimit: { enabled: isProduction, window: 60, max: 100 },
   databaseHooks: {
     user: {
