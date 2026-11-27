@@ -16,3 +16,5 @@ infra
 docs
 *.md
 !packages/**/*.md
+
+notas-privadas

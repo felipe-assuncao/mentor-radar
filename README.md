@@ -10,7 +10,7 @@
 
 ## 1. O problema
 
-Mentoria individual funciona porque o mentor conhece a história de cada aluno. Mas um mentor com 20 a 40 alunos não consegue lembrar o contexto de todos antes de cada encontro, e os sinais de que alguém vai desistir aparecem antes da desistência: o aluno para de registrar o estudo, as notas de uma área caem, o humor piora. Quando alguém percebe, muitas vezes já é tarde. Ao mesmo tempo, o plano de estudos semanal é montado à mão e a coordenação não tem uma visão consolidada da operação.
+Mentoria individual funciona porque o mentor conhece a história de cada aluno. Mas um mentor com dezenas de alunos não consegue lembrar o contexto de todos antes de cada encontro, e os sinais de que alguém vai desistir aparecem antes da desistência: o aluno para de registrar o estudo, as notas de uma área caem, o humor piora. Quando alguém percebe, muitas vezes já é tarde. Ao mesmo tempo, o plano de estudos semanal é montado à mão e a coordenação não tem uma visão consolidada da operação.
 
 Para uma empresa de mentoria que quer **crescer para outros estados**, o desafio é escalar sem perder o olhar individual, que é justamente o que faz o produto funcionar.
 
@@ -26,7 +26,7 @@ Para uma empresa de mentoria que quer **crescer para outros estados**, o desafio
 
 ## 2. Demo
 
-- **Link:** _(publique seguindo [docs/APRESENTACAO.md](docs/APRESENTACAO.md#publicar-um-demo-com-link) e cole aqui)_
+- **Link:** **https://mentor-radar.vercel.app** (Vercel + Postgres no Neon, dados fictícios)
 - **Contas demo:** na tela de login, clique em **Entrar como Aluno / Mentor / Coordenação**. Não precisa de cadastro.
 
   | Perfil      | E-mail                            | Senha               |
@@ -35,7 +35,10 @@ Para uma empresa de mentoria que quer **crescer para outros estados**, o desafio
   | Mentor      | `mentor@mentorradar.example`      | `mentor-radar-demo` |
   | Coordenação | `coordenacao@mentorradar.example` | `mentor-radar-demo` |
 
-- **App mobile no celular:** instale o **Expo Go** (compatível com o SDK 58), deixe a API rodando (`pnpm dev`), rode `pnpm dev:mobile` e escaneie o QR code que aparece no terminal. O celular precisa estar no mesmo Wi-Fi do computador. A URL da API é detectada automaticamente; se precisar, defina `EXPO_PUBLIC_API_URL=http://SEU-IP:3000`.
+- **App mobile no celular:** instale o **Expo Go** (compatível com o SDK 58) e escaneie o QR code de um destes comandos:
+  - usando a API do demo, sem precisar rodar nada além do Metro: `EXPO_PUBLIC_API_URL=https://mentor-radar.vercel.app pnpm dev:mobile`
+  - usando a API local (`pnpm dev`, celular no mesmo Wi-Fi): `pnpm dev:mobile`. A URL da API é detectada automaticamente.
+  - No iPhone, o Expo Go só abre projetos com a **mesma conta Expo** logada no app e no computador (`npx expo login`). Em redes que bloqueiam o celular, acrescente `-- --tunnel`.
 
 ## 3. Telas
 
@@ -101,7 +104,7 @@ mentor-radar/
 │   ├── kind/       Cluster local com 3 nós
 │   └── scripts/    k8s-up, k8s-down, load-test
 ├── Dockerfile      Multi-stage: runner (web) e migrator (Job)
-└── docs/           DECISOES.md, APRESENTACAO.md e screenshots
+└── docs/           Screenshots (gerados pelo Playwright)
 ```
 
 **Stack:** TypeScript strict em tudo · Next.js 16 (App Router) · React 19 · React Native 0.88 + Expo SDK 58 · PostgreSQL + Drizzle ORM · Better Auth · Zod 4 · Tailwind CSS 4 + componentes no padrão shadcn/ui · NativeWind · TanStack Query · Recharts · API do Claude · Vitest · Playwright · Jest + React Native Testing Library · Docker · Kubernetes (Kustomize, HPA) · GitHub Actions.
@@ -123,7 +126,18 @@ Módulo puro em [`packages/core/src/risk`](packages/core/src/risk), **sem banco,
 
 **Níveis:** 0–29 🟢 Estável · 30–59 🟡 Atenção · 60–100 🔴 Em risco.
 
-Casos de borda cobertos por testes: aluno recém-matriculado (2 dias de carência), um único simulado, menos de 14 dias de histórico, check-ins fora de ordem ou com data futura, pesos customizados, pesos zerados. São 57 testes no `core`.
+Casos de borda cobertos por testes: aluno recém-matriculado (2 dias de carência), um único simulado, menos de 14 dias de histórico, check-ins fora de ordem ou com data futura, pesos customizados, pesos zerados. São 65 testes no `core`, incluindo a estimativa TRI.
+
+### Simulados: acertos ou nota TRI
+
+O aluno registra cada simulado de um de dois jeitos:
+
+- **Por acertos** (padrão): quantas das 45 questões acertou em cada área. A nota de cada área vira uma **estimativa TRI**, mostrada com uma faixa provável.
+- **Nota TRI:** quando o simulado já traz a nota calculada com os parâmetros reais das questões, ela é registrada direto e tem prioridade.
+
+A estimativa ([`packages/core/src/tri.ts`](packages/core/src/tri.ts)) usa o mesmo modelo da TRI do ENEM, o logístico de 3 parâmetros. Sem os parâmetros reais das questões, cada área é modelada como uma prova de 45 itens com discriminação, dificuldade e chute típicos, **calibrados para reproduzir as curvas públicas aproximadas de nota média por número de acertos** (erro médio de 3 a 8 pontos). A nota sai do **EAP por escore somado** (recursão de Lord-Wingersky com priori normal), na escala do ENEM (500 + 100θ), e a faixa é ± 1 desvio-padrão a posteriori. Ela é mais larga perto do chute (~9 acertos), justamente onde o mesmo número de acertos pode significar coisas diferentes.
+
+Por que não dá para ser exato: na TRI, a nota depende de **quais** questões o aluno acertou. Acertar as difíceis e errar as fáceis é sinal de chute e vale menos. Por isso a interface fala em "estimativa" e mostra a faixa, e o briefing da IA é instruído a não tratar variações pequenas de notas estimadas como tendência.
 
 ## 6. Como a IA é usada (e por que o score não é feito pela IA)
 
@@ -207,12 +221,12 @@ Em outro terminal, acompanhe com `kubectl -n mentor-radar get hpa,pods -w`. Para
 
 | Camada            | Ferramenta       | O que cobre                                                                                                                                                                      |
 | ----------------- | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `packages/core`   | Vitest (57)      | Score de risco (fatores, bordas, pesos), evolução, plano por regras                                                                                                              |
-| `packages/shared` | Vitest (8)       | Validações dos contratos                                                                                                                                                         |
-| `packages/db`     | Vitest (8)       | Seed e constraints do banco (humor 1–5, acertos ≤ questões, 1 check-in por dia, notas 0–1000)                                                                                    |
-| `apps/web`        | Vitest (33)      | **Autorização** (aluno × mentor × coordenação), idempotência do check-in, fluxo do plano, cache do briefing, modo demo, rate limit. Tudo em PostgreSQL real em memória (PGlite). |
+| `packages/core`   | Vitest (65)      | Score de risco (fatores, bordas, pesos), estimativa TRI por acertos, evolução, plano por regras                                                                                  |
+| `packages/shared` | Vitest (10)      | Validações dos contratos                                                                                                                                                         |
+| `packages/db`     | Vitest (10)      | Seed e constraints do banco (humor 1–5, acertos ≤ questões, 1 check-in por dia, notas 0–1000, acertos do simulado 0–45)                                                          |
+| `apps/web`        | Vitest (35)      | **Autorização** (aluno × mentor × coordenação), idempotência do check-in, fluxo do plano, cache do briefing, modo demo, rate limit. Tudo em PostgreSQL real em memória (PGlite). |
 | `apps/mobile`     | Jest + RNTL (15) | Fila offline, formulário de check-in, lembrete                                                                                                                                   |
-| E2E               | Playwright (9)   | Check-in do aluno (desktop e celular), briefing + plano + encontro do mentor, redistribuição pela coordenação, barreiras de acesso                                               |
+| E2E               | Playwright (13)  | Check-in e simulados do aluno (desktop e celular), briefing + plano + encontro do mentor, redistribuição pela coordenação, barreiras de acesso                                   |
 
 O CI (GitHub Actions) roda lint, typecheck, testes, build, E2E e a validação dos manifestos Kubernetes (`kustomize` + `kubeconform`). No merge na `main`, publica as imagens no GitHub Container Registry.
 
@@ -221,12 +235,8 @@ O CI (GitHub Actions) roda lint, typecheck, testes, build, E2E e a validação d
 ## 8. Próximos passos
 
 - **Lembrete pelo WhatsApp** para quem não abre o app há 2 dias, com o motivo do risco como gatilho.
-- **Previsão de nota pela TRI**, a partir do padrão de acertos por questão nos simulados.
+- **TRI pelo padrão de resposta:** com um banco de questões calibrado (parâmetros a, b e c reais), trocar a estimativa por total de acertos pela nota calculada a partir de quais questões o aluno acertou.
 - **A/B de intervenções do mentor:** medir quais ações reduzem o risco mais rápido (ex.: ligação × mensagem × ajuste de plano).
 - **Snapshot diário de risco** em tabela (job agendado), para histórico de risco e radar instantâneo em carteiras muito grandes.
 - **Observabilidade:** métricas da aplicação no Prometheus/Grafana (latência da API, tempo de geração do briefing, custo de IA por mentor) e HPA por métricas customizadas.
 - **Push remoto** (Expo Push API) para avisos do mentor, além do lembrete local.
-
----
-
-Decisões técnicas explicadas em linguagem simples: **[docs/DECISOES.md](docs/DECISOES.md)** · Roteiro de apresentação e checklist: **[docs/APRESENTACAO.md](docs/APRESENTACAO.md)** · Próximos passos detalhados: **[docs/PROXIMOS-PASSOS.md](docs/PROXIMOS-PASSOS.md)**
