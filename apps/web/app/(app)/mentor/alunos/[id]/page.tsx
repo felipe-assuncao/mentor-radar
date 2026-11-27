@@ -65,7 +65,7 @@ export default async function StudentDetailPage({ params }: PageProps<"/mentor/a
         actions={<RiskBadge risk={evolution.risk} />}
       />
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid gap-6 lg:grid-cols-3 [&>*]:min-w-0">
         <div className="space-y-6 lg:col-span-2">
           <BriefingPanel studentId={id} studentName={profile.name} />
 
@@ -175,7 +175,7 @@ export default async function StudentDetailPage({ params }: PageProps<"/mentor/a
         />
       </section>
 
-      <section className="mt-8 grid gap-6 lg:grid-cols-2" aria-label="Encontros">
+      <section className="mt-8 grid gap-6 lg:grid-cols-2 [&>*]:min-w-0" aria-label="Encontros">
         <Card>
           <CardHeader>
             <CardTitle>Registrar encontro de hoje</CardTitle>

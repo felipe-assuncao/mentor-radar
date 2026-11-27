@@ -26,9 +26,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
           <p className="text-sm font-medium tracking-wide uppercase opacity-80">
             Mentoria que escala
           </p>
-          <p className="text-3xl leading-tight font-semibold">
-            Cada aluno acompanhado de perto — mesmo quando o mentor tem quarenta.
-          </p>
+          <p className="text-3xl leading-tight font-semibold">Nenhum aluno passa despercebido.</p>
           <p className="opacity-80">
             Sinais de desistência detectados antes, encontros preparados em segundos e planos de
             estudo que se adaptam aos pontos fracos.
