@@ -1,4 +1,10 @@
-import { AREAS, AREA_LABELS } from "@mentor-radar/shared";
+import {
+  AREAS,
+  AREA_LABELS,
+  type Area,
+  type MockExamDTO,
+  QUESTIONS_PER_AREA,
+} from "@mentor-radar/shared";
 import type { Metadata } from "next";
 import { ScoresChart } from "@/components/charts/scores-chart";
 import { ExamForm } from "@/components/student/exam-form";
@@ -27,13 +33,15 @@ export default async function ExamsPage() {
     <>
       <PageHeader
         title="Simulados"
-        description="Registre suas notas por área para acompanhar a evolução até a nota de corte."
+        description="Registre os acertos ou a nota TRI de cada área para acompanhar a evolução até a nota de corte."
       />
-      <div className="grid gap-6">
+      <div className="grid gap-6 [&>*]:min-w-0">
         <Card>
           <CardHeader>
             <CardTitle>Novo simulado</CardTitle>
-            <CardDescription>Notas de 0 a 1000 em cada área.</CardDescription>
+            <CardDescription>
+              Pelos acertos (com estimativa da nota TRI) ou pela nota TRI que o simulado informou.
+            </CardDescription>
           </CardHeader>
           <CardContent>
             <ExamForm today={ctx.today} nextNumber={exams.length + 1} />
@@ -43,6 +51,10 @@ export default async function ExamsPage() {
         <Card>
           <CardHeader>
             <CardTitle>Evolução</CardTitle>
+            <CardDescription>
+              Nota de cada área na escala do ENEM. Nos simulados registrados por acertos, é a
+              estimativa TRI.
+            </CardDescription>
           </CardHeader>
           <CardContent>
             <ScoresChart data={chartData} target={profile.targetScore} />
@@ -78,10 +90,11 @@ export default async function ExamsPage() {
                       </td>
                       {AREAS.map((a) => (
                         <td key={a} className="px-2 py-2.5 text-right tabular-nums">
-                          {e.scores[a]}
+                          <ScoreCell exam={e} area={a} />
                         </td>
                       ))}
                       <td className="py-2.5 pl-2 text-right font-semibold tabular-nums">
+                        {e.mode === "hits" && "≈"}
                         {e.average}
                       </td>
                     </tr>
@@ -89,9 +102,28 @@ export default async function ExamsPage() {
                 </tbody>
               </table>
             )}
+            {exams.some((e) => e.mode === "hits") && (
+              <p className="mt-3 text-xs text-muted-foreground">
+                ≈ nota TRI estimada a partir dos acertos (de {QUESTIONS_PER_AREA} questões por
+                área).
+              </p>
+            )}
           </CardContent>
         </Card>
       </div>
+    </>
+  );
+}
+
+function ScoreCell({ exam, area }: { exam: MockExamDTO; area: Area }) {
+  const hits = area === "redacao" ? undefined : exam.hits?.[area];
+  if (hits === undefined) return <>{exam.scores[area]}</>;
+  return (
+    <>
+      <span title="Nota TRI estimada a partir dos acertos">≈{exam.scores[area]}</span>
+      <span className="block text-xs text-muted-foreground">
+        {hits}/{QUESTIONS_PER_AREA}
+      </span>
     </>
   );
 }

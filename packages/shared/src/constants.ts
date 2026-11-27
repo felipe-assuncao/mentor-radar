@@ -10,6 +10,20 @@ export const AREA_LABELS: Record<Area, string> = {
   redacao: "Redação",
 };
 
+/** As quatro provas objetivas (45 questões cada). A redação tem nota própria de 0 a 1000. */
+export const OBJECTIVE_AREAS = ["linguagens", "humanas", "natureza", "matematica"] as const;
+export type ObjectiveArea = (typeof OBJECTIVE_AREAS)[number];
+export const QUESTIONS_PER_AREA = 45;
+
+/** Como o aluno registra o simulado: pela nota TRI do próprio simulado ou pelos acertos. */
+export const EXAM_MODES = ["hits", "tri"] as const;
+export type ExamMode = (typeof EXAM_MODES)[number];
+
+export const EXAM_MODE_LABELS: Record<ExamMode, string> = {
+  hits: "Por acertos",
+  tri: "Nota TRI",
+};
+
 /** Matérias que o aluno registra no check-in, cada uma ligada a uma área. */
 export const SUBJECTS = [
   "matematica",

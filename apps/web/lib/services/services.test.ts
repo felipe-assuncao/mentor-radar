@@ -9,6 +9,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { ConflictError, ForbiddenError, ValidationError } from "../errors";
 import { getAdminOverview, reassignStudent } from "./admin";
 import { upsertCheckin } from "./checkins";
+import { createExam, listExams } from "./exams";
 import type { ServiceContext } from "./context";
 import { createMeeting, listMeetings } from "./meetings";
 import {
@@ -202,6 +203,42 @@ describe("check-in", () => {
         mood: 3,
       }),
     ).rejects.toBeInstanceOf(ForbiddenError);
+  });
+});
+
+describe("simulados", () => {
+  it("no modo por acertos guarda os acertos e a nota TRI estimada de cada área", async () => {
+    const exam = await createExam(otherStudent(), {
+      mode: "hits",
+      date: "2026-11-24",
+      name: "Simulado por acertos",
+      hits: { linguagens: 30, humanas: 30, natureza: 20, matematica: 20 },
+      redacao: 800,
+    });
+    expect(exam.mode).toBe("hits");
+    expect(exam.hits).toEqual({ linguagens: 30, humanas: 30, natureza: 20, matematica: 20 });
+    expect(exam.scores.linguagens).toBeCloseTo(591, -1);
+    expect(exam.scores.matematica).toBeCloseTo(632, -1);
+    expect(exam.scores.redacao).toBe(800);
+
+    const listed = await listExams(otherStudent());
+    expect(listed.find((e) => e.id === exam.id)?.hits?.natureza).toBe(20);
+  });
+
+  it("no modo nota TRI guarda as notas digitadas e não tem acertos", async () => {
+    const exam = await createExam(otherStudent(), {
+      mode: "tri",
+      date: "2026-11-24",
+      name: "Simulado com TRI",
+      linguagens: 640,
+      humanas: 655,
+      natureza: 610,
+      matematica: 720,
+      redacao: 860,
+    });
+    expect(exam.mode).toBe("tri");
+    expect(exam.hits).toBeNull();
+    expect(exam.scores.matematica).toBe(720);
   });
 });
 

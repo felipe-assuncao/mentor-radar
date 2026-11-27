@@ -92,4 +92,41 @@ describe("constraints do banco", () => {
       }),
     ).rejects.toThrow();
   });
+
+  it("exige os acertos de todas as áreas no modo por acertos, de 0 a 45", async () => {
+    const [s] = await handle.db.select({ id: students.id }).from(students).limit(1);
+    const base = {
+      studentId: s!.id,
+      date: "2030-01-01",
+      name: "X",
+      scoreMode: "hits" as const,
+      linguagens: 600,
+      humanas: 600,
+      natureza: 600,
+      matematica: 600,
+      redacao: 600,
+    };
+    await expect(
+      handle.db.insert(mockExams).values({ ...base, linguagensHits: 30 }),
+    ).rejects.toThrow();
+    await expect(
+      handle.db.insert(mockExams).values({
+        ...base,
+        linguagensHits: 46,
+        humanasHits: 30,
+        naturezaHits: 30,
+        matematicaHits: 30,
+      }),
+    ).rejects.toThrow();
+  });
+
+  it("mistura simulados por acertos e por nota TRI no seed", async () => {
+    const rows = await handle.db
+      .select({ mode: mockExams.scoreMode, total: count() })
+      .from(mockExams)
+      .groupBy(mockExams.scoreMode);
+    const byMode = Object.fromEntries(rows.map((r) => [r.mode, r.total]));
+    expect(byMode.hits).toBeGreaterThan(byMode.tri ?? 0);
+    expect(byMode.tri).toBeGreaterThan(50);
+  });
 });

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { AREAS, RISK_LEVELS, ROLES, SUBJECTS } from "./constants";
+import { AREAS, QUESTIONS_PER_AREA, RISK_LEVELS, ROLES, SUBJECTS } from "./constants";
 
 /** Data no formato AAAA-MM-DD (sem fuso horário). */
 export const isoDate = z
@@ -57,16 +57,37 @@ export const checkinInput = z
 export type CheckinInput = z.infer<typeof checkinInput>;
 
 const score = z.coerce.number().int().min(0).max(1000);
+const hits = z.coerce.number().int().min(0).max(QUESTIONS_PER_AREA);
+const examName = z.string().trim().min(2).max(80);
 
-export const mockExamInput = z.object({
-  date: isoDate,
-  name: z.string().trim().min(2).max(80),
-  linguagens: score,
-  humanas: score,
-  natureza: score,
-  matematica: score,
-  redacao: score,
-});
+/**
+ * Simulado registrado pela nota TRI que o próprio simulado calculou (modo `tri`)
+ * ou pelos acertos de cada área (modo `hits`, a nota vira uma estimativa TRI no servidor).
+ * Sem `mode`, vale `tri` — compatível com versões antigas do app.
+ */
+export const mockExamInput = z.preprocess(
+  (value) =>
+    value && typeof value === "object" && !("mode" in value) ? { ...value, mode: "tri" } : value,
+  z.discriminatedUnion("mode", [
+    z.object({
+      mode: z.literal("tri"),
+      date: isoDate,
+      name: examName,
+      linguagens: score,
+      humanas: score,
+      natureza: score,
+      matematica: score,
+      redacao: score,
+    }),
+    z.object({
+      mode: z.literal("hits"),
+      date: isoDate,
+      name: examName,
+      hits: z.object({ linguagens: hits, humanas: hits, natureza: hits, matematica: hits }),
+      redacao: score,
+    }),
+  ]),
+);
 export type MockExamInput = z.infer<typeof mockExamInput>;
 
 export const planItemToggleInput = z.object({ done: z.boolean() });

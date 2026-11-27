@@ -88,10 +88,12 @@ export async function buildStudentContext(
   const exams = history.exams.slice(-4);
   if (!exams.length) lines.push("- Nenhum simulado registrado");
   for (const e of exams) {
-    const parts = (Object.keys(AREA_SHORT) as (keyof typeof AREA_SHORT)[]).map(
-      (a) => `${AREA_SHORT[a]} ${e.scores[a]}`,
-    );
-    lines.push(`- ${e.date} ${e.name}: ${parts.join(" | ")} | média ${e.average}`);
+    const parts = (Object.keys(AREA_SHORT) as (keyof typeof AREA_SHORT)[]).map((a) => {
+      const hits = a === "redacao" ? undefined : e.hits?.[a];
+      return `${AREA_SHORT[a]} ${e.scores[a]}${hits === undefined ? "" : ` (${hits}/45 acertos)`}`;
+    });
+    const origin = e.mode === "hits" ? " [notas TRI estimadas pelos acertos]" : "";
+    lines.push(`- ${e.date} ${e.name}: ${parts.join(" | ")} | média ${e.average}${origin}`);
   }
 
   lines.push(

@@ -68,7 +68,35 @@ describe("mockExamInput", () => {
     expect(mockExamInput.safeParse({ ...base, redacao: 880 }).success).toBe(true);
     expect(mockExamInput.safeParse({ ...base, redacao: 1001 }).success).toBe(false);
   });
+
+  it("sem `mode`, trata como nota TRI (compatível com versões antigas do app)", () => {
+    const parsed = mockExamInput.parse({ ...base(), redacao: 880 });
+    expect(parsed.mode).toBe("tri");
+  });
+
+  it("no modo por acertos aceita de 0 a 45 em cada área", () => {
+    const hits = { linguagens: 30, humanas: 28, natureza: 20, matematica: 45 };
+    const input = { date: "2026-11-01", name: "Simulado 1", mode: "hits", redacao: 880 };
+    expect(mockExamInput.safeParse({ ...input, hits }).success).toBe(true);
+    expect(mockExamInput.safeParse({ ...input, hits: { ...hits, matematica: 46 } }).success).toBe(
+      false,
+    );
+    expect(mockExamInput.safeParse({ ...input, hits: { ...hits, natureza: -1 } }).success).toBe(
+      false,
+    );
+  });
 });
+
+function base() {
+  return {
+    date: "2026-11-01",
+    name: "Simulado 1",
+    linguagens: 600,
+    humanas: 620,
+    natureza: 580,
+    matematica: 700,
+  };
+}
 
 describe("onboardingInput", () => {
   it("aplica valores padrão", () => {

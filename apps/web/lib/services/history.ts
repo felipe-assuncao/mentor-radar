@@ -32,7 +32,24 @@ export interface StudentHistory {
 
 export function toExamDTO(row: typeof mockExams.$inferSelect): MockExamDTO {
   const scores = Object.fromEntries(AREAS.map((a) => [a, row[a]])) as Record<Area, number>;
-  return { id: row.id, date: row.date, name: row.name, scores, average: averageScore(scores) };
+  const hits =
+    row.scoreMode === "hits"
+      ? {
+          linguagens: row.linguagensHits ?? 0,
+          humanas: row.humanasHits ?? 0,
+          natureza: row.naturezaHits ?? 0,
+          matematica: row.matematicaHits ?? 0,
+        }
+      : null;
+  return {
+    id: row.id,
+    date: row.date,
+    name: row.name,
+    mode: row.scoreMode,
+    scores,
+    hits,
+    average: averageScore(scores),
+  };
 }
 
 /**

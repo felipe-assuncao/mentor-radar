@@ -160,6 +160,14 @@ export const checkinSubjects = pgTable(
   ],
 );
 
+/**
+ * Como o aluno registrou o simulado:
+ * - `tri`: digitou a nota TRI que o próprio simulado calculou;
+ * - `hits`: digitou o número de acertos (0 a 45) e a nota de cada área é uma estimativa TRI
+ *   (ver `estimateTriScore` em @mentor-radar/core). A redação é sempre a nota de 0 a 1000.
+ */
+export const examScoreMode = pgEnum("exam_score_mode", ["tri", "hits"]);
+
 export const mockExams = pgTable(
   "mock_exams",
   {
@@ -169,11 +177,18 @@ export const mockExams = pgTable(
       .references(() => students.id, { onDelete: "cascade" }),
     date: date("date").notNull(),
     name: text("name").notNull(),
+    scoreMode: examScoreMode("score_mode").notNull().default("tri"),
+    // Nota de cada área na escala do ENEM (oficial no modo `tri`, estimada no modo `hits`).
     linguagens: smallint("linguagens").notNull(),
     humanas: smallint("humanas").notNull(),
     natureza: smallint("natureza").notNull(),
     matematica: smallint("matematica").notNull(),
     redacao: smallint("redacao").notNull(),
+    // Acertos por área (só no modo `hits`).
+    linguagensHits: smallint("linguagens_hits"),
+    humanasHits: smallint("humanas_hits"),
+    naturezaHits: smallint("natureza_hits"),
+    matematicaHits: smallint("matematica_hits"),
     ...timestamps,
   },
   (t) => [
@@ -181,6 +196,14 @@ export const mockExams = pgTable(
     check(
       "mock_exams_scores_range",
       sql`${t.linguagens} BETWEEN 0 AND 1000 AND ${t.humanas} BETWEEN 0 AND 1000 AND ${t.natureza} BETWEEN 0 AND 1000 AND ${t.matematica} BETWEEN 0 AND 1000 AND ${t.redacao} BETWEEN 0 AND 1000`,
+    ),
+    check(
+      "mock_exams_hits_range",
+      sql`coalesce(${t.linguagensHits}, 0) BETWEEN 0 AND 45 AND coalesce(${t.humanasHits}, 0) BETWEEN 0 AND 45 AND coalesce(${t.naturezaHits}, 0) BETWEEN 0 AND 45 AND coalesce(${t.matematicaHits}, 0) BETWEEN 0 AND 45`,
+    ),
+    check(
+      "mock_exams_hits_mode",
+      sql`${t.scoreMode} = 'tri' OR (${t.linguagensHits} IS NOT NULL AND ${t.humanasHits} IS NOT NULL AND ${t.naturezaHits} IS NOT NULL AND ${t.matematicaHits} IS NOT NULL)`,
     ),
   ],
 );

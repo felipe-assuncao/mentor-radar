@@ -1,5 +1,19 @@
-import { addDays, generateRulePlan, startOfWeek, todayISO } from "@mentor-radar/core";
-import { AREAS, SUBJECTS, type Area, type Subject } from "@mentor-radar/shared";
+import {
+  addDays,
+  estimateTriScore,
+  generateRulePlan,
+  hitsForScore,
+  startOfWeek,
+  todayISO,
+} from "@mentor-radar/core";
+import {
+  AREAS,
+  OBJECTIVE_AREAS,
+  SUBJECTS,
+  type Area,
+  type ObjectiveArea,
+  type Subject,
+} from "@mentor-radar/shared";
 import { hashPassword } from "better-auth/crypto";
 import { sql } from "drizzle-orm";
 import type { Database } from "./client";
@@ -568,12 +582,28 @@ export async function seedDatabase(db: Database, options: SeedOptions): Promise<
             ? Math.round(Math.min(1000, Math.max(360, value)) / 20) * 20
             : Math.round(Math.min(950, Math.max(350, value)));
       }
-      examRows.push({
+      // A cada três simulados, um traz a nota TRI pronta; nos outros o aluno registra os acertos
+      // e a nota de cada área vira a estimativa TRI (sem sortear nada, para não mexer no resto do seed).
+      const row: typeof mockExams.$inferInsert = {
         studentId: s.id,
         date: addDays(today, -daysAgo),
         name: `Simulado ENEM ${n + 1}`,
         ...scores,
-      });
+      };
+      if (n % 3 !== 2) {
+        const hits = Object.fromEntries(
+          OBJECTIVE_AREAS.map((area) => [area, hitsForScore(area, scores[area])]),
+        ) as Record<ObjectiveArea, number>;
+        for (const area of OBJECTIVE_AREAS) row[area] = estimateTriScore(area, hits[area]).score;
+        Object.assign(row, {
+          scoreMode: "hits",
+          linguagensHits: hits.linguagens,
+          humanasHits: hits.humanas,
+          naturezaHits: hits.natureza,
+          matematicaHits: hits.matematica,
+        });
+      }
+      examRows.push(row);
     });
   }
   log(`Inserindo ${examRows.length} simulados...`);

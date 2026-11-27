@@ -1,4 +1,4 @@
-import type { Area, RiskLevel, Role, Subject } from "./constants";
+import type { Area, ExamMode, ObjectiveArea, RiskLevel, Role, Subject } from "./constants";
 
 /**
  * Tipos das respostas da API v1. Web e mobile importam daqui,
@@ -54,7 +54,12 @@ export interface MockExamDTO {
   id: string;
   date: string;
   name: string;
+  /** `tri`: notas do próprio simulado. `hits`: notas estimadas a partir dos acertos. */
+  mode: ExamMode;
+  /** Nota por área na escala do ENEM (estimada quando `mode` é `hits`). */
   scores: Record<Area, number>;
+  /** Acertos por área (de 0 a 45), só no modo `hits`. */
+  hits: Record<ObjectiveArea, number> | null;
   average: number;
 }
 
