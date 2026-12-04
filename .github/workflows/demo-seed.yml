@@ -1,0 +1,39 @@
+name: Renova dados do demo
+
+# O seed gera 90 dias de histórico terminando no dia em que roda. Sem renovar,
+# em poucos dias todos os alunos do demo aparecem "sem check-in há X dias".
+# Roda todo dia às 06:00 de Brasília e também pelo botão "Run workflow".
+on:
+  schedule:
+    - cron: "0 9 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: demo-seed
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  seed:
+    name: Seed do banco do demo (Neon)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DATABASE_URL: ${{ secrets.DEMO_DATABASE_URL }}
+    steps:
+      - name: Confere o secret
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "::error::Crie o secret DEMO_DATABASE_URL (Settings → Secrets and variables → Actions) com a URL do Neon."
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4 # usa a versão do campo "packageManager"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --filter "@mentor-radar/db..."
+      - run: pnpm db:seed
