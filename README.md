@@ -31,7 +31,7 @@ Para uma empresa de mentoria que quer **crescer para outros estados**, o desafio
 
 ## 2. Demo
 
-- **Link:** **https://mentor-radar.vercel.app** (Vercel + Postgres no Neon, dados fictícios)
+- **Link:** **https://mentor-radar.vercel.app** (Vercel + Postgres no Neon, dados fictícios). As funções da Vercel rodam em São Paulo (`gru1`), na mesma região do banco: cada consulta leva poucos milissegundos em vez de ~110 ms indo e voltando dos EUA.
 - **Dados sempre "de hoje":** um workflow do GitHub Actions roda o seed todo dia às 06:00 (Brasília), então o radar nunca mostra um demo parado no tempo.
 - **No celular:** o mesmo link funciona no navegador e pode ser **instalado na tela inicial** (Android: menu → _Instalar app_; iPhone: _Compartilhar → Adicionar à Tela de Início_). Abre em tela cheia, como um app.
 - **Contas demo:** na tela de login, clique em **Entrar como Aluno / Mentor / Coordenação**. Não precisa de cadastro.
