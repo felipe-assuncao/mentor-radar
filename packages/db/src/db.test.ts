@@ -1,6 +1,6 @@
 import { count, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import type { DbHandle } from "./client";
+import { type DbHandle, withExplicitSslMode } from "./client";
 import { checkins, mockExams, students, user, weeklyPlans } from "./schema";
 import { DEMO_ACCOUNTS, seedDatabase } from "./seed";
 import { createTestDb } from "./testing";
@@ -128,5 +128,22 @@ describe("constraints do banco", () => {
     const byMode = Object.fromEntries(rows.map((r) => [r.mode, r.total]));
     expect(byMode.hits).toBeGreaterThan(byMode.tri ?? 0);
     expect(byMode.tri).toBeGreaterThan(50);
+  });
+});
+
+describe("withExplicitSslMode", () => {
+  it("troca sslmode=require por verify-full e mantém os outros parâmetros", () => {
+    expect(
+      withExplicitSslMode("postgresql://u:p@host/db?sslmode=require&channel_binding=require"),
+    ).toBe("postgresql://u:p@host/db?sslmode=verify-full&channel_binding=require");
+  });
+
+  it("não mexe em URLs sem sslmode ou já explícitas", () => {
+    expect(withExplicitSslMode("postgres://u:p@localhost:5432/db")).toBe(
+      "postgres://u:p@localhost:5432/db",
+    );
+    expect(withExplicitSslMode("postgres://h/db?a=1&sslmode=disable")).toBe(
+      "postgres://h/db?a=1&sslmode=disable",
+    );
   });
 });

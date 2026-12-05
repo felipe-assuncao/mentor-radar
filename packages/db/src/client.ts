@@ -63,10 +63,18 @@ function closeOnShutdown(client: PGlite) {
  * - `pglite:memory`      → PostgreSQL em WebAssembly, em memória (testes)
  * - `pglite:<caminho>`   → PostgreSQL em WebAssembly persistido em disco (dev sem Docker)
  */
+/**
+ * O driver `pg` já trata `sslmode=require` como `verify-full` (valida o certificado), mas avisa
+ * que isso vai mudar. Escrever `verify-full` explicitamente mantém a segurança e tira o aviso.
+ */
+export function withExplicitSslMode(url: string): string {
+  return url.replace(/([?&])sslmode=(?:require|prefer|verify-ca)(?=&|$)/, "$1sslmode=verify-full");
+}
+
 export function createDb(url: string = process.env.DATABASE_URL || DEFAULT_DATABASE_URL): DbHandle {
   if (url.startsWith("postgres://") || url.startsWith("postgresql://")) {
     const pool = new pg.Pool({
-      connectionString: url,
+      connectionString: withExplicitSslMode(url),
       max: Number(process.env.DATABASE_POOL_SIZE ?? 10),
     });
     const db = drizzlePg(pool, { schema }) as unknown as Database;
