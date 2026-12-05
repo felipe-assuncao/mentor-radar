@@ -2,13 +2,33 @@ import { GeistMono } from "geist/font/mono";
 import { GeistSans } from "geist/font/sans";
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import { siteUrl } from "@/lib/site";
 import "./globals.css";
 
+const description =
+  "Acompanhamento inteligente de mentoria para ENEM e vestibulares: radar de risco de desistência, briefing pré-mentoria com IA e planos semanais.";
+
 export const metadata: Metadata = {
+  metadataBase: siteUrl,
   title: { default: "Mentor Radar", template: "%s · Mentor Radar" },
-  description:
-    "Acompanhamento inteligente de mentoria para ENEM e vestibulares: radar de risco, briefing com IA e planos semanais.",
+  description,
   applicationName: "Mentor Radar",
+  openGraph: {
+    type: "website",
+    locale: "pt_BR",
+    siteName: "Mentor Radar",
+    title: "Mentor Radar — nenhum aluno passa despercebido",
+    description,
+    url: "/",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Mentor Radar — nenhum aluno passa despercebido",
+    description,
+  },
+  // Instalado na tela inicial do iPhone, abre como app (sem a barra do Safari).
+  appleWebApp: { capable: true, title: "Mentor Radar", statusBarStyle: "default" },
+  formatDetection: { telephone: false },
 };
 
 export const viewport: Viewport = {

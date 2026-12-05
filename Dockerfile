@@ -54,6 +54,8 @@ ENV NODE_ENV=production \
 
 COPY --from=builder --chown=node:node /repo/apps/web/.next/standalone ./
 COPY --from=builder --chown=node:node /repo/apps/web/.next/static ./apps/web/.next/static
+# Ícones do app instalável (manifest); o modo standalone não copia a pasta public sozinho.
+COPY --from=builder --chown=node:node /repo/apps/web/public ./apps/web/public
 
 USER node
 EXPOSE 3000
