@@ -29,7 +29,7 @@ export function RiskBadge({
     >
       <RiskIcon level={risk.level} className="size-3.5" />
       {RISK_LEVEL_LABELS[risk.level]}
-      {showScore && <span className="tabular-nums opacity-80">· {risk.score}</span>}
+      {showScore && <span className="tabular-nums">· {risk.score}</span>}
     </Badge>
   );
 }

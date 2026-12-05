@@ -14,9 +14,9 @@
   --primary-foreground: 246 253 252;
   --accent: 225 245 242;
   --accent-foreground: 25 86 81;
-  --success: 34 154 96;
-  --warning: 214 150 30;
-  --danger: 209 61 61;
+  --success: 0 120 64;
+  --warning: 164 89 0;
+  --danger: 190 33 50;
 }
 
 @media (prefers-color-scheme: dark) {

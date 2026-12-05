@@ -163,7 +163,6 @@ export function CheckinForm({ dates, existing, weakSubjects }: Props) {
                   type="button"
                   onClick={() => setMinutes(subject, selected ? null : 60)}
                   aria-pressed={selected}
-                  aria-label={`${SUBJECT_LABELS[subject]}${weakSubjects.includes(subject) ? " (foco)" : ""}`}
                   className="flex items-center justify-between text-left text-sm font-medium"
                 >
                   <span>{SUBJECT_LABELS[subject]}</span>

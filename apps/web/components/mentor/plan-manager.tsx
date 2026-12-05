@@ -85,6 +85,7 @@ export function PlanManager({
                 <Progress
                   value={dueCount ? (dueDone / dueCount) * 100 : 0}
                   tone={dueCount && dueDone / dueCount < 0.5 ? "warning" : "success"}
+                  label="Tarefas vencidas concluídas"
                 />
               </div>
               <details className="group">

@@ -41,7 +41,7 @@ const badgeTones = {
   neutral: "bg-muted text-muted-foreground",
   primary: "bg-accent text-accent-foreground",
   success: "bg-success-soft text-success",
-  warning: "bg-warning-soft text-[color-mix(in_oklch,var(--warning),black_35%)] dark:text-warning",
+  warning: "bg-warning-soft text-warning",
   danger: "bg-danger-soft text-danger",
   outline: "border text-muted-foreground",
 } as const;
@@ -163,7 +163,8 @@ export function Progress({
   value: number;
   className?: string;
   tone?: "primary" | "success" | "warning" | "danger";
-  label?: string;
+  /** Nome lido pelo leitor de tela (ex.: "Progresso do plano"). */
+  label: string;
 }) {
   const color = {
     primary: "bg-primary",

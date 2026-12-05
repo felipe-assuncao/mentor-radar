@@ -72,10 +72,14 @@ export function ScoresChart({
               "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors",
               visible.has(key)
                 ? "bg-card text-foreground"
-                : "border-transparent bg-muted text-muted-foreground opacity-70",
+                : "border-transparent bg-muted text-muted-foreground",
             )}
           >
-            <span className="size-2 rounded-full" style={{ background: COLORS[key] }} aria-hidden />
+            <span
+              className={cn("size-2 rounded-full", !visible.has(key) && "opacity-30")}
+              style={{ background: COLORS[key] }}
+              aria-hidden
+            />
             {key === "average" ? "Média" : AREA_LABELS[key]}
           </button>
         ))}

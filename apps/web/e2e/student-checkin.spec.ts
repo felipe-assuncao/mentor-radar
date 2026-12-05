@@ -10,7 +10,7 @@ test("aluno faz o check-in do dia em poucos toques", async ({ page }) => {
   const selected = page.locator('button[aria-pressed="true"]');
   while ((await selected.count()) > 0) await selected.first().click();
 
-  await page.getByRole("button", { name: "Química (foco)" }).click();
+  await page.getByRole("button", { name: "Química foco" }).click();
   await page.getByRole("button", { name: "Mais 15 minutos de Química" }).click();
   await page.getByRole("button", { name: "Biologia", exact: true }).click();
   await expect(page.getByText("Total: 2h15")).toBeVisible();

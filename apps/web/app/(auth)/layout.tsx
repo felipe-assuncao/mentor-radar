@@ -23,11 +23,9 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
       <aside className="relative hidden overflow-hidden bg-primary text-primary-foreground lg:flex lg:flex-col lg:justify-end lg:p-12">
         <RadarArt />
         <div className="relative max-w-md space-y-4">
-          <p className="text-sm font-medium tracking-wide uppercase opacity-80">
-            Mentoria que escala
-          </p>
+          <p className="text-sm font-medium tracking-wide uppercase">Mentoria que escala</p>
           <p className="text-3xl leading-tight font-semibold">Nenhum aluno passa despercebido.</p>
-          <p className="opacity-80">
+          <p>
             Sinais de desistência detectados antes, encontros preparados em segundos e planos de
             estudo que se adaptam aos pontos fracos.
           </p>
