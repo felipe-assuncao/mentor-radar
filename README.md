@@ -1,5 +1,10 @@
 # Mentor Radar
 
+[![CI](https://github.com/felipe-assuncao/mentor-radar/actions/workflows/ci.yml/badge.svg)](https://github.com/felipe-assuncao/mentor-radar/actions/workflows/ci.yml)
+[![Demo](https://img.shields.io/badge/demo-mentor--radar.vercel.app-007e71)](https://mentor-radar.vercel.app)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6)
+![Acessibilidade](https://img.shields.io/badge/acessibilidade-WCAG%202.1%20AA-007e71)
+
 > Acompanhamento inteligente de mentoria para ENEM e vestibulares: **radar de risco de desistência**, **briefing pré-mentoria com IA** e **planos semanais que se adaptam aos pontos fracos** — na web para mentores e coordenação, e no celular para o aluno.
 
 **Projeto independente de portfólio, apresentado como proposta.** Não usa marca, logo nem dados reais de nenhuma empresa. Todos os dados são fictícios e gerados pelo seed.
@@ -27,6 +32,8 @@ Para uma empresa de mentoria que quer **crescer para outros estados**, o desafio
 ## 2. Demo
 
 - **Link:** **https://mentor-radar.vercel.app** (Vercel + Postgres no Neon, dados fictícios)
+- **Dados sempre "de hoje":** um workflow do GitHub Actions roda o seed todo dia às 06:00 (Brasília), então o radar nunca mostra um demo parado no tempo.
+- **No celular:** o mesmo link funciona no navegador e pode ser **instalado na tela inicial** (Android: menu → _Instalar app_; iPhone: _Compartilhar → Adicionar à Tela de Início_). Abre em tela cheia, como um app.
 - **Contas demo:** na tela de login, clique em **Entrar como Aluno / Mentor / Coordenação**. Não precisa de cadastro.
 
   | Perfil      | E-mail                            | Senha               |
@@ -50,9 +57,9 @@ Para uma empresa de mentoria que quer **crescer para outros estados**, o desafio
 | -------------------------------------------------- | --------------------------------------------------- |
 | ![Check-in](docs/screenshots/05-aluno-checkin.png) | ![Coordenação](docs/screenshots/06-coordenacao.png) |
 
-| Página inicial                              | Celular (tema escuro)                                                  | App React Native                         |
-| ------------------------------------------- | ---------------------------------------------------------------------- | ---------------------------------------- |
-| ![Landing](docs/screenshots/01-landing.png) | <img src="docs/screenshots/07-aluno-celular-escuro.png" width="260" /> | _(insira aqui um GIF do app no Expo Go)_ |
+| Página inicial                              | Celular (tema escuro)                                                  |
+| ------------------------------------------- | ---------------------------------------------------------------------- |
+| ![Landing](docs/screenshots/01-landing.png) | <img src="docs/screenshots/07-aluno-celular-escuro.png" width="260" /> |
 
 > As imagens são geradas automaticamente com dados do seed: `SCREENSHOTS=1 pnpm --filter @mentor-radar/web exec playwright test screenshots --project=chromium`.
 
@@ -219,14 +226,14 @@ Em outro terminal, acompanhe com `kubectl -n mentor-radar get hpa,pods -w`. Para
 
 ### Testes
 
-| Camada            | Ferramenta       | O que cobre                                                                                                                                                                      |
-| ----------------- | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `packages/core`   | Vitest (65)      | Score de risco (fatores, bordas, pesos), estimativa TRI por acertos, evolução, plano por regras                                                                                  |
-| `packages/shared` | Vitest (10)      | Validações dos contratos                                                                                                                                                         |
-| `packages/db`     | Vitest (10)      | Seed e constraints do banco (humor 1–5, acertos ≤ questões, 1 check-in por dia, notas 0–1000, acertos do simulado 0–45)                                                          |
-| `apps/web`        | Vitest (35)      | **Autorização** (aluno × mentor × coordenação), idempotência do check-in, fluxo do plano, cache do briefing, modo demo, rate limit. Tudo em PostgreSQL real em memória (PGlite). |
-| `apps/mobile`     | Jest + RNTL (15) | Fila offline, formulário de check-in, lembrete                                                                                                                                   |
-| E2E               | Playwright (13)  | Check-in e simulados do aluno (desktop e celular), briefing + plano + encontro do mentor, redistribuição pela coordenação, barreiras de acesso                                   |
+| Camada            | Ferramenta       | O que cobre                                                                                                                                                                                                        |
+| ----------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `packages/core`   | Vitest (65)      | Score de risco (fatores, bordas, pesos), estimativa TRI por acertos, evolução, plano por regras                                                                                                                    |
+| `packages/shared` | Vitest (10)      | Validações dos contratos                                                                                                                                                                                           |
+| `packages/db`     | Vitest (12)      | Seed e constraints do banco (humor 1–5, acertos ≤ questões, 1 check-in por dia, notas 0–1000, acertos do simulado 0–45) e a conexão TLS com o Postgres                                                             |
+| `apps/web`        | Vitest (35)      | **Autorização** (aluno × mentor × coordenação), idempotência do check-in, fluxo do plano, cache do briefing, modo demo, rate limit. Tudo em PostgreSQL real em memória (PGlite).                                   |
+| `apps/mobile`     | Jest + RNTL (15) | Fila offline, formulário de check-in, lembrete                                                                                                                                                                     |
+| E2E               | Playwright (21)  | Check-in e simulados do aluno (desktop e celular), briefing + plano + encontro do mentor, redistribuição pela coordenação, barreiras de acesso, **acessibilidade WCAG 2.1 AA (axe-core) nos temas claro e escuro** |
 
 O CI (GitHub Actions) roda lint, typecheck, testes, build, E2E e a validação dos manifestos Kubernetes (`kustomize` + `kubeconform`). No merge na `main`, publica as imagens no GitHub Container Registry.
 
