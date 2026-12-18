@@ -2,10 +2,12 @@ name: Renova dados do demo
 
 # O seed gera 90 dias de histórico terminando no dia em que roda. Sem renovar,
 # em poucos dias todos os alunos do demo aparecem "sem check-in há X dias".
-# Roda todo dia às 06:00 de Brasília e também pelo botão "Run workflow".
+# Roda todo dia de madrugada (03:17 de Brasília) e também pelo botão "Run workflow".
+# O minuto "quebrado" é de propósito: o GitHub atrasa mais os agendamentos em
+# hora cheia, quando a fila de todo mundo dispara junto.
 on:
   schedule:
-    - cron: "0 9 * * *"
+    - cron: "17 6 * * *"
   workflow_dispatch:
 
 concurrency:
